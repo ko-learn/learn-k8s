@@ -9,6 +9,10 @@ import { Aside } from '@astrojs/starlight/components';
 
 Kubernetes nggak menjalankan container secara langsung. Container selalu dibungkus dalam pod, unit terkecil yang bisa dijadwalkan ke sebuah node.
 
+![Pod dengan dua container](../../../assets/diagrams/pod-overview.svg)
+
+Gambar: [Kubernetes Authors](https://github.com/kubernetes/website), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+
 ## Satu pod, satu atau lebih container
 
 Sebuah pod berisi satu container atau lebih yang selalu berjalan di node yang sama, berbagi alamat IP yang sama, dan bisa berbagi volume. Container di dalam satu pod bisa saling memanggil lewat `localhost`.
