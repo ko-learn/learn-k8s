@@ -1,0 +1,126 @@
+---
+title: Ingress
+description: Ingress untuk mengarahkan lalu lintas HTTP dari luar cluster ke beberapa Service berdasarkan host dan path, peran Ingress controller, dan TLS.
+sidebar:
+  order: 2
+---
+
+import { Aside } from '@astrojs/starlight/components';
+
+Membuat satu Service `LoadBalancer` untuk setiap aplikasi itu mahal, karena setiap load balancer di cloud ditagih sendiri. Ingress memakai satu pintu masuk untuk banyak aplikasi HTTP, lalu memilih Service tujuan berdasarkan nama host dan path.
+
+## Ingress dan Ingress controller
+
+Ingress cuma berisi aturan. Yang menjalankannya Ingress controller, yaitu reverse proxy yang berjalan di dalam cluster dan membaca semua objek Ingress. Contohnya ingress-nginx, Traefik, atau controller milik penyedia cloud.
+
+Cluster baru belum punya controller. Kalau kamu membuat Ingress tanpa controller, objeknya tersimpan tapi nggak ada yang menjalankan aturannya. Cara memasang ingress-nginx di kind ada di [panduan Ingress kind](https://kind.sigs.k8s.io/docs/user/ingress/).
+
+## Aturan host dan path
+
+Kerangka Ingress bisa dibuat dari command line:
+
+```bash
+kubectl create ingress toko --class=nginx --rule='toko.local/*=toko-web:80' --rule='toko.local/api*=toko-api:80' --dry-run=client -o yaml
+```
+
+```text
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: toko
+spec:
+  ingressClassName: nginx
+  rules:
+  - host: toko.local
+    http:
+      paths:
+      - backend:
+          service:
+            name: toko-web
+            port:
+              number: 80
+        path: /
+        pathType: Prefix
+      - backend:
+          service:
+            name: toko-api
+            port:
+              number: 80
+        path: /api
+        pathType: Prefix
+status:
+  loadBalancer: {}
+```
+
+Tanda `*` di akhir path berarti `pathType: Prefix`: semua path yang diawali `/api` diarahkan ke `toko-api`. Tanpa `*`, path harus sama persis (`Exact`). Versi yang dirapikan:
+
+```yaml title="ingress.yaml"
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: toko
+spec:
+  ingressClassName: nginx
+  rules:
+    - host: toko.local
+      http:
+        paths:
+          - path: /api
+            pathType: Prefix
+            backend:
+              service:
+                name: toko-api
+                port:
+                  number: 80
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: toko-web
+                port:
+                  number: 80
+```
+
+Kalau beberapa path cocok, path yang paling panjang yang dipakai. Jadi `/api/produk` masuk ke `toko-api`, dan `/keranjang` masuk ke `toko-web`.
+
+## Mencoba dari laptop
+
+```bash title="Terminal"
+kubectl apply -f ingress.yaml
+kubectl get ingress
+curl -H 'Host: toko.local' http://localhost/api/produk
+```
+
+```text
+ingress.networking.k8s.io/toko created
+NAME   CLASS   HOSTS        ADDRESS     PORTS   AGE
+toko   nginx   toko.local   localhost   80      15s
+{"produk":[]}
+```
+
+Header `Host` menggantikan DNS. Cara lain, tambahkan baris `127.0.0.1 toko.local` ke file hosts laptopmu. Kalau responsnya 404 dari nginx, biasanya host atau path di permintaanmu belum cocok dengan aturan mana pun, jadi cek ulang ejaan hostnya dulu sebelum mencurigai hal lain.
+
+## TLS
+
+Untuk HTTPS, simpan sertifikat dan kunci dalam Secret bertipe `kubernetes.io/tls`, lalu sebutkan di Ingress:
+
+```yaml title="ingress-tls.yaml"
+spec:
+  tls:
+    - hosts:
+        - toko.example
+      secretName: toko-tls
+```
+
+Controller lalu melayani HTTPS untuk host itu. Di cluster sungguhan, sertifikatnya biasanya dibuat dan diperpanjang otomatis oleh cert-manager.
+
+<Aside>
+Kubernetes juga punya Gateway API, penerus Ingress yang lebih lengkap: mendukung pembagian lalu lintas per persen, header, dan protokol selain HTTP. Ingress tetap didukung dan masih paling banyak dipakai, tapi proyek baru mulai beralih ke Gateway API.
+</Aside>
+
+## Ringkasan
+
+- Ingress mengarahkan lalu lintas HTTP ke beberapa Service lewat satu pintu masuk.
+- Aturan Ingress baru berjalan kalau ada Ingress controller di cluster.
+- Tiap aturan memilih Service berdasarkan host dan path, dan path terpanjang yang menang.
+- HTTPS diatur lewat kolom `tls` yang menunjuk ke Secret berisi sertifikat.

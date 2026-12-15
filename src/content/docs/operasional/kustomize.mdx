@@ -1,0 +1,201 @@
+---
+title: Kustomize
+description: Mengelola manifest untuk beberapa lingkungan dengan base dan overlay, mengganti image, replika, dan namespace tanpa menyalin YAML, memakai Kustomize bawaan kubectl.
+sidebar:
+  order: 3
+---
+
+import { Aside } from '@astrojs/starlight/components';
+
+Manifest untuk staging dan produksi biasanya hampir sama: bedanya cuma jumlah replika, tag image, dan namespace. Menyalin seluruh YAML untuk tiap lingkungan cepat jadi berantakan. Kustomize, yang sudah ada di dalam `kubectl`, menyelesaikannya dengan base dan overlay.
+
+## Base
+
+Base berisi manifest yang sama untuk semua lingkungan, ditambah file `kustomization.yaml` yang mendaftar isinya:
+
+```yaml title="base/deployment.yaml"
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: toko-web
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: toko-web
+  template:
+    metadata:
+      labels:
+        app: toko-web
+    spec:
+      containers:
+        - name: web
+          image: nginx:1.27
+```
+
+```yaml title="base/service.yaml"
+apiVersion: v1
+kind: Service
+metadata:
+  name: toko-web
+spec:
+  selector:
+    app: toko-web
+  ports:
+    - port: 80
+```
+
+```yaml title="base/kustomization.yaml"
+resources:
+  - deployment.yaml
+  - service.yaml
+labels:
+  - pairs:
+      tim: toko
+```
+
+`kubectl kustomize` menggabungkan semuanya dan mencetak hasilnya tanpa mengirim apa pun ke cluster:
+
+```bash
+kubectl kustomize base
+```
+
+```text
+apiVersion: v1
+kind: Service
+metadata:
+  labels:
+    tim: toko
+  name: toko-web
+spec:
+  ports:
+  - port: 80
+  selector:
+    app: toko-web
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  labels:
+    tim: toko
+  name: toko-web
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: toko-web
+  template:
+    metadata:
+      labels:
+        app: toko-web
+    spec:
+      containers:
+      - image: nginx:1.27
+        name: web
+```
+
+Label `tim: toko` ditambahkan ke kedua objek sekaligus.
+
+## Overlay
+
+Overlay mengambil base lalu mengubah bagian tertentu. Overlay produksi berikut mengganti namespace, tag image, dan jumlah replika:
+
+```yaml title="overlays/produksi/kustomization.yaml"
+resources:
+  - ../../base
+namespace: toko-produksi
+images:
+  - name: nginx
+    newTag: '1.28'
+patches:
+  - path: replika.yaml
+```
+
+```yaml title="overlays/produksi/replika.yaml"
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: toko-web
+spec:
+  replicas: 4
+```
+
+```bash
+kubectl kustomize overlays/produksi
+```
+
+```text
+apiVersion: v1
+kind: Service
+metadata:
+  labels:
+    tim: toko
+  name: toko-web
+  namespace: toko-produksi
+spec:
+  ports:
+  - port: 80
+  selector:
+    app: toko-web
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  labels:
+    tim: toko
+  name: toko-web
+  namespace: toko-produksi
+spec:
+  replicas: 4
+  selector:
+    matchLabels:
+      app: toko-web
+  template:
+    metadata:
+      labels:
+        app: toko-web
+    spec:
+      containers:
+      - image: nginx:1.28
+        name: web
+```
+
+File patch cukup berisi bagian yang berubah, ditambah `kind` dan `name` supaya Kustomize tahu objek mana yang dipatch.
+
+Perhatikan bahwa base nggak ikut berubah. Isi `base/deployment.yaml` tetap `replicas: 1` dan `nginx:1.27`, tapi hasil overlay menampilkan empat replika dan `nginx:1.28`. Karena itu overlay staging bisa memakai base yang sama, dengan jumlah replika dan tag image sendiri.
+
+Urutan kerjanya sederhana. Kustomize membaca semua resource dari base, menerapkan transformasi seperti `namespace`, `images`, dan `labels`, lalu menerapkan patch. Hasil akhirnya dicetak sebagai YAML biasa, jadi kamu selalu bisa memeriksanya dulu sebelum mengirimnya ke cluster. Kebiasaan yang baik: jalankan `kubectl kustomize` setiap kali selesai mengubah overlay, lalu baca hasilnya sebelum menjalankan `apply -k`.
+
+Kelebihan lain dibanding menyalin YAML: kalau kamu menambah container sidecar di base, semua lingkungan langsung mendapatkannya. Nggak ada lagi file yang ketinggalan diperbarui.
+
+## Menerapkan
+
+```bash title="Terminal"
+kubectl apply -k overlays/produksi
+```
+
+Opsi `-k` membuat `kubectl` menjalankan Kustomize lalu menerapkan hasilnya. Struktur foldernya biasanya seperti ini:
+
+```text title="Struktur folder"
+base/
+  deployment.yaml
+  service.yaml
+  kustomization.yaml
+overlays/
+  staging/
+    kustomization.yaml
+  produksi/
+    kustomization.yaml
+    replika.yaml
+```
+
+<Aside type="tip" title="Kalau dikerjakan AI agent">
+Kalau agent mengubah base atau overlay, jalankan `kubectl kustomize overlays/produksi > sebelum.yaml` di versi lama dan `kubectl kustomize overlays/produksi > sesudah.yaml` di versi baru, lalu `diff sebelum.yaml sesudah.yaml`. Perubahan di base ikut ke semua lingkungan, jadi cek juga overlay lainnya.
+</Aside>
+
+## Ringkasan
+
+- Base menyimpan manifest bersama, overlay menyimpan perbedaan per lingkungan.
+- `kubectl kustomize <folder>` mencetak hasil gabungan tanpa menyentuh cluster.
+- `namespace`, `images`, `labels`, dan `patches` mengubah manifest tanpa menyalin YAML.
+- `kubectl apply -k <folder>` menerapkan hasil Kustomize ke cluster.

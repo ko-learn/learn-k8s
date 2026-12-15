@@ -1,0 +1,121 @@
+---
+title: Volume
+description: Kenapa file di container hilang saat pod dibuat ulang, volume sementara emptyDir, penyimpanan permanen dengan PersistentVolumeClaim, dan StatefulSet untuk aplikasi seperti database.
+sidebar:
+  order: 3
+---
+
+import { Aside } from '@astrojs/starlight/components';
+
+File yang ditulis container ke dalam filesystem-nya sendiri hilang saat container dinyalakan ulang. Untuk data yang harus bertahan, atau dibagi antar container, kamu butuh volume.
+
+## emptyDir: berbagi file sementara
+
+`emptyDir` dibuat kosong saat pod mulai dan dihapus saat pod hilang. Volume ini bertahan saat container di dalamnya restart, dan bisa dipakai bersama oleh beberapa container di pod yang sama:
+
+```yaml title="pod-emptydir.yaml"
+apiVersion: v1
+kind: Pod
+metadata:
+  name: pencatat
+spec:
+  containers:
+    - name: penulis
+      image: busybox:1.37
+      command: ['sh', '-c', 'while true; do date >> /data/log.txt; sleep 5; done']
+      volumeMounts:
+        - name: bersama
+          mountPath: /data
+    - name: pembaca
+      image: busybox:1.37
+      command: ['sh', '-c', 'tail -f /data/log.txt']
+      volumeMounts:
+        - name: bersama
+          mountPath: /data
+  volumes:
+    - name: bersama
+      emptyDir: {}
+```
+
+```bash title="Terminal"
+kubectl apply -f pod-emptydir.yaml
+kubectl logs pencatat -c pembaca --tail=2
+```
+
+```text
+pod/pencatat created
+Mon Dec 14 02:41:05 UTC 2026
+Mon Dec 14 02:41:10 UTC 2026
+```
+
+Container `pembaca` melihat file yang ditulis `penulis` karena keduanya me-mount volume yang sama.
+
+## PersistentVolumeClaim
+
+Untuk data yang harus bertahan walaupun pod dihapus, pod meminta penyimpanan lewat PersistentVolumeClaim (PVC):
+
+```yaml title="pvc.yaml"
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: data-toko
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 1Gi
+```
+
+PVC cuma berisi permintaan: ukuran dan mode akses. StorageClass di cluster lalu membuatkan PersistentVolume (PV) yang sesungguhnya, misalnya disk di penyedia cloud atau folder di node untuk cluster kind.
+
+```bash title="Terminal"
+kubectl apply -f pvc.yaml
+kubectl get pvc
+```
+
+```text
+persistentvolumeclaim/data-toko created
+NAME        STATUS    VOLUME   CAPACITY   ACCESS MODES   STORAGECLASS   AGE
+data-toko   Pending                                      standard       4s
+```
+
+Status `Pending` di kind itu wajar: StorageClass `standard` baru membuat volume saat ada pod yang memakai PVC itu. Pod memakainya lewat `volumes`:
+
+```yaml title="volume-pvc.yaml"
+volumes:
+  - name: data
+    persistentVolumeClaim:
+      claimName: data-toko
+```
+
+| Mode akses | Artinya |
+|---|---|
+| `ReadWriteOnce` | Bisa ditulis dari satu node. Mode paling umum untuk disk. |
+| `ReadOnlyMany` | Bisa dibaca dari banyak node. |
+| `ReadWriteMany` | Bisa ditulis dari banyak node. Butuh penyimpanan jaringan seperti NFS. |
+
+## StatefulSet
+
+Deployment dengan tiga replika yang memakai satu PVC `ReadWriteOnce` bakal bermasalah: ketiga pod berebut disk yang sama. Database dan aplikasi sejenisnya memakai StatefulSet, yang memberi tiap pod:
+
+- nama tetap dan berurutan: `postgres-0`, `postgres-1`, `postgres-2`;
+- PVC sendiri-sendiri lewat `volumeClaimTemplates`;
+- urutan menyala dan mati yang teratur.
+
+Kalau `postgres-1` dibuat ulang, ia kembali dengan nama dan disk yang sama.
+
+<Aside type="caution">
+Menghapus StatefulSet atau Deployment nggak menghapus PVC-nya, tapi menghapus PVC bisa menghapus datanya, tergantung `reclaimPolicy` StorageClass yang biasanya `Delete`. Cek dengan `kubectl get storageclass` sebelum menghapus PVC apa pun.
+</Aside>
+
+<Aside type="tip" title="Kalau dikerjakan AI agent">
+Kalau agent menjalankan `kubectl delete` untuk membersihkan cluster, minta ia menampilkan dulu `kubectl get pvc -A` dan pastikan nggak ada PVC berisi data penting di daftar yang akan dihapus.
+</Aside>
+
+## Ringkasan
+
+- Filesystem container bersifat sementara; data yang harus bertahan butuh volume.
+- `emptyDir` dipakai untuk berbagi file antar container selama pod hidup.
+- PersistentVolumeClaim meminta penyimpanan permanen, dan StorageClass yang membuatkan volumenya.
+- StatefulSet memberi tiap pod nama tetap dan disk sendiri, cocok untuk database.

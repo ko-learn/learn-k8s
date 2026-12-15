@@ -1,0 +1,141 @@
+---
+title: Job dan CronJob
+description: Menjalankan tugas yang punya titik selesai dengan Job, mengatur percobaan ulang, dan menjadwalkan tugas berkala dengan CronJob.
+sidebar:
+  order: 4
+---
+
+import { Aside } from '@astrojs/starlight/components';
+
+Deployment dirancang untuk program yang harus jalan terus. Migrasi database, kirim laporan harian, atau membersihkan file lama punya titik selesai. Untuk pekerjaan seperti itu, Kubernetes menyediakan Job dan CronJob.
+
+## Job
+
+Job menjalankan pod sampai berhasil selesai. Kalau container berhenti dengan error, Job membuat percobaan baru. Buat kerangkanya:
+
+```bash
+kubectl create job migrasi-db --image=busybox:1.37 --dry-run=client -o yaml -- sh -c 'echo migrasi selesai'
+```
+
+```text
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: migrasi-db
+spec:
+  template:
+    metadata: {}
+    spec:
+      containers:
+      - command:
+        - sh
+        - -c
+        - echo migrasi selesai
+        image: busybox:1.37
+        name: migrasi-db
+        resources: {}
+      restartPolicy: Never
+status: {}
+```
+
+Opsi untuk `kubectl` ditulis sebelum `--`, dan semua yang ada sesudahnya jadi perintah untuk container. Tanpa pemisah itu, `kubectl` bisa salah mengira bagian perintahmu sebagai opsinya sendiri. Perhatikan `restartPolicy: Never` di hasilnya: pod milik Job nggak boleh memakai `Always`, karena pod-nya memang harus berhenti.
+
+## Mengatur percobaan dan batas waktu
+
+Manifest yang sudah dirapikan, dengan beberapa pengaturan penting:
+
+```yaml title="job.yaml"
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: migrasi-db
+spec:
+  backoffLimit: 3
+  activeDeadlineSeconds: 600
+  ttlSecondsAfterFinished: 3600
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: migrasi
+          image: busybox:1.37
+          command: ['sh', '-c', 'echo migrasi selesai']
+```
+
+| Kolom | Artinya |
+|---|---|
+| `backoffLimit` | Jumlah percobaan ulang sebelum Job dinyatakan gagal. Bawaannya 6. |
+| `activeDeadlineSeconds` | Batas waktu total. Job yang lewat batas dihentikan. |
+| `ttlSecondsAfterFinished` | Job dan pod-nya dihapus otomatis setelah sekian detik selesai. |
+
+```bash title="Terminal"
+kubectl apply -f job.yaml
+kubectl get jobs
+kubectl logs job/migrasi-db
+```
+
+```text
+job.batch/migrasi-db created
+NAME         STATUS     COMPLETIONS   DURATION   AGE
+migrasi-db   Complete   1/1           5s         9s
+migrasi selesai
+```
+
+## CronJob
+
+CronJob membuat Job baru sesuai jadwal dengan format cron: menit, jam, tanggal, bulan, dan hari dalam minggu.
+
+```bash
+kubectl create cronjob laporan-harian --image=busybox:1.37 --schedule='30 1 * * *' --dry-run=client -o yaml -- sh -c 'echo kirim laporan'
+```
+
+```text
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: laporan-harian
+spec:
+  jobTemplate:
+    metadata:
+      name: laporan-harian
+    spec:
+      template:
+        metadata: {}
+        spec:
+          containers:
+          - command:
+            - sh
+            - -c
+            - echo kirim laporan
+            image: busybox:1.37
+            name: laporan-harian
+            resources: {}
+          restartPolicy: OnFailure
+  schedule: 30 1 * * *
+status: {}
+```
+
+Jadwal `30 1 * * *` berarti setiap hari pukul 01.30. Zona waktunya mengikuti control plane, biasanya UTC. Untuk memakai zona waktu lain, isi kolom `spec.timeZone`, misalnya `Asia/Jakarta`.
+
+Beberapa pengaturan CronJob yang sering dipakai:
+
+- `concurrencyPolicy: Forbid` melewatkan jadwal baru kalau Job sebelumnya masih berjalan.
+- `startingDeadlineSeconds` membatasi seberapa telat sebuah jadwal masih boleh dijalankan.
+- `successfulJobsHistoryLimit` dan `failedJobsHistoryLimit` mengatur berapa banyak Job lama yang disimpan.
+
+Untuk mencoba CronJob tanpa menunggu jadwalnya, buat Job dari CronJob itu secara manual:
+
+```bash title="Terminal"
+kubectl create job tes-laporan --from=cronjob/laporan-harian
+```
+
+<Aside type="caution">
+Job bisa dijalankan lebih dari sekali: saat percobaan ulang, atau saat CronJob terlambat dan mengejar jadwal. Tulis tugasnya supaya aman dijalankan dua kali, misalnya migrasi yang mengecek dulu apakah perubahannya sudah ada.
+</Aside>
+
+## Ringkasan
+
+- Job menjalankan pod sampai selesai dan mengulang kalau gagal, sampai batas `backoffLimit`.
+- `activeDeadlineSeconds` membatasi waktu, dan `ttlSecondsAfterFinished` membersihkan Job yang sudah selesai.
+- CronJob membuat Job sesuai jadwal cron, dengan zona waktu bawaan UTC.
+- Tugas di Job harus aman dijalankan lebih dari sekali.

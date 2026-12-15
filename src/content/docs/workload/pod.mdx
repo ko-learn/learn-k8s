@@ -1,0 +1,107 @@
+---
+title: Pod
+description: Pod sebagai unit terkecil di Kubernetes, isi manifest sebuah pod, siklus hidupnya, dan kenapa kamu jarang membuat pod secara langsung.
+sidebar:
+  order: 1
+---
+
+import { Aside } from '@astrojs/starlight/components';
+
+Kubernetes nggak menjalankan container secara langsung. Container selalu dibungkus dalam pod, unit terkecil yang bisa dijadwalkan ke sebuah node.
+
+## Satu pod, satu atau lebih container
+
+Sebuah pod berisi satu container atau lebih yang selalu berjalan di node yang sama, berbagi alamat IP yang sama, dan bisa berbagi volume. Container di dalam satu pod bisa saling memanggil lewat `localhost`.
+
+Kebanyakan pod cuma berisi satu container. Container tambahan dipakai untuk tugas pendamping yang harus menempel ke aplikasi utama, misalnya pengirim log atau proxy. Container pendamping seperti ini disebut sidecar.
+
+Aturan praktisnya: kalau dua proses bisa di-scale secara terpisah, misalnya aplikasi web dan database-nya, taruh di pod yang berbeda.
+
+## Manifest pod
+
+```yaml title="pod.yaml"
+apiVersion: v1
+kind: Pod
+metadata:
+  name: halo
+  labels:
+    app: halo
+spec:
+  containers:
+    - name: web
+      image: nginx:1.27
+      ports:
+        - containerPort: 80
+```
+
+Setiap manifest punya empat bagian:
+
+- `apiVersion` dan `kind`: jenis objek yang dibuat.
+- `metadata`: nama dan label objek.
+- `spec`: keinginanmu, di sini daftar container beserta image-nya.
+
+Terapkan ke cluster, lalu lihat hasilnya:
+
+```bash title="Terminal"
+kubectl apply -f pod.yaml
+kubectl get pods -o wide
+```
+
+```text
+pod/halo created
+NAME   READY   STATUS    RESTARTS   AGE   IP           NODE                    NOMINATED NODE   READINESS GATES
+halo   1/1     Running   0          12s   10.244.0.5   belajar-control-plane   <none>           <none>
+```
+
+Kolom `READY` berbentuk "container siap / jumlah container". Alamat `10.244.0.5` hanya bisa dijangkau dari dalam cluster.
+
+## Siklus hidup pod
+
+Pod melewati beberapa fase:
+
+| Fase | Artinya |
+|---|---|
+| `Pending` | Pod sudah diterima, tapi belum berjalan: menunggu node atau sedang mengunduh image. |
+| `Running` | Pod sudah di node dan minimal satu container berjalan. |
+| `Succeeded` | Semua container selesai dengan sukses dan nggak akan dijalankan ulang. |
+| `Failed` | Semua container berhenti, dan minimal satu berhenti karena error. |
+
+Kolom `STATUS` di `kubectl get pods` sering menampilkan alasan yang lebih spesifik, seperti `ContainerCreating`, `CrashLoopBackOff`, atau `ImagePullBackOff`. Artinya dibahas di bab [Debugging](../../operasional/debugging/).
+
+## Masuk ke dalam pod
+
+Untuk melihat dari dalam, kamu bisa meneruskan port pod ke laptopmu, atau menjalankan perintah di dalam container-nya:
+
+```bash title="Terminal"
+kubectl port-forward pod/halo 8080:80
+```
+
+Selama perintah itu berjalan, `http://localhost:8080` di laptopmu diteruskan ke port 80 milik pod. Di terminal lain:
+
+```bash title="Terminal"
+kubectl exec halo -- nginx -v
+```
+
+```text
+nginx version: nginx/1.27.5
+```
+
+## Kenapa jarang membuat pod langsung
+
+Pod yang kamu buat langsung nggak punya pengasuh. Kalau node tempatnya berjalan mati, atau pod-nya kamu hapus, pod itu hilang dan nggak dibuat ulang. Karena itu, aplikasi sungguhan hampir selalu dijalankan lewat pengelola pod seperti Deployment, yang dibahas di bab [Deployment](../deployment/).
+
+```bash title="Terminal"
+kubectl delete pod halo
+```
+
+<Aside>
+Pod itu fana. Alamat IP-nya berubah setiap kali pod dibuat ulang, jadi aplikasi lain jangan pernah menyimpan alamat IP pod. Untuk alamat yang tetap, pakai Service.
+</Aside>
+
+## Ringkasan
+
+- Pod jadi unit terkecil di Kubernetes, berisi satu container atau lebih yang berbagi alamat IP dan node.
+- Manifest terdiri dari `apiVersion`, `kind`, `metadata`, dan `spec`.
+- Fase pod: `Pending`, `Running`, `Succeeded`, dan `Failed`.
+- `kubectl port-forward` dan `kubectl exec` dipakai untuk mengakses pod dari laptopmu.
+- Pod yang dibuat langsung nggak dibuat ulang kalau hilang, jadi aplikasi dijalankan lewat Deployment.

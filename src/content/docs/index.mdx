@@ -1,0 +1,45 @@
+---
+title: Learn Kubernetes
+description: "Materi Kubernetes dalam bahasa Indonesia, dari pod pertama sampai deployment, service, ingress, konfigurasi, debugging, scaling, Kustomize, Helm, dan keamanan dasar."
+template: splash
+hero:
+  tagline: "Belajar Kubernetes dari nol dalam bahasa Indonesia, memakai cluster lokal di laptopmu sendiri."
+  actions:
+    - text: Mulai belajar
+      link: mulai/pengenalan/
+      icon: right-arrow
+    - text: Langsung ke Deployment
+      link: workload/deployment/
+      variant: minimal
+---
+
+import { Card, CardGrid, LinkCard } from '@astrojs/starlight/components';
+
+## Isi materi
+
+<CardGrid>
+	<Card title="Mulai" icon="rocket">
+		Kenapa Kubernetes dipakai, menyiapkan cluster lokal dengan kind, dan komponen yang ada di dalam sebuah cluster.
+	</Card>
+	<Card title="Workload" icon="puzzle">
+		Pod, Deployment, label dan namespace, serta Job dan CronJob untuk pekerjaan yang punya akhir.
+	</Card>
+	<Card title="Jaringan" icon="random">
+		Service yang memberi alamat tetap ke sekumpulan pod, dan Ingress yang membuka aplikasi ke luar cluster.
+	</Card>
+	<Card title="Konfigurasi" icon="setting">
+		ConfigMap dan Secret, batas CPU dan memori, probe kesehatan, dan penyimpanan lewat volume.
+	</Card>
+	<Card title="Operasional" icon="laptop">
+		Mencari tahu kenapa pod bermasalah, scaling otomatis, mengelola manifest dengan Kustomize, dan memasang aplikasi dengan Helm.
+	</Card>
+	<Card title="Keamanan" icon="approve-check">
+		RBAC dan service account, membatasi hak container, dan network policy.
+	</Card>
+</CardGrid>
+
+## Cara pakai situs ini
+
+Contoh di situs ini dijalankan di cluster lokal buatan kind, yang dijelaskan di bab Persiapan. Manifest YAML ditulis lengkap, jadi kamu cukup menyimpannya ke file lalu menjalankan `kubectl apply`. Output perintah seperti `kubectl get` bakal sedikit beda di laptopmu: nama pod punya akhiran acak, umur resource dan alamat IP juga beda. Bentuk dan kolomnya tetap sama.
+
+<LinkCard title="Bab 1: Pengenalan Kubernetes" href="mulai/pengenalan/" description="Masalah yang diselesaikan Kubernetes, kapan kamu butuh, dan kapan sebenarnya belum perlu." />

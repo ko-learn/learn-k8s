@@ -1,0 +1,86 @@
+---
+title: Arsitektur Cluster
+description: Komponen control plane dan node, perjalanan sebuah manifest dari kubectl sampai container berjalan, dan cara melihat komponen itu di cluster kind.
+sidebar:
+  order: 3
+---
+
+import { Aside } from '@astrojs/starlight/components';
+
+Saat kamu menjalankan `kubectl apply`, banyak komponen bekerja bergantian sampai container-mu akhirnya hidup. Mengenal komponen itu membantu kamu menebak di mana masalahnya saat ada yang nggak jalan.
+
+## Control plane dan worker node
+
+Sebuah cluster terdiri dari dua jenis peran:
+
+- Control plane: otak cluster. Menyimpan keinginanmu, mengambil keputusan, dan mengawasi kondisi cluster.
+- Worker node: mesin tempat container aplikasi benar-benar berjalan.
+
+Di cluster produksi, control plane biasanya dijalankan di tiga mesin tersendiri supaya tetap hidup kalau satu mati. Di layanan terkelola seperti GKE, EKS, atau AKS, control plane diurus penyedia cloud dan kamu cuma melihat worker node. Di kind, keduanya ada di satu node.
+
+## Komponen control plane
+
+| Komponen | Tugasnya |
+|---|---|
+| kube-apiserver | Pintu masuk semua permintaan. kubectl, komponen lain, dan aplikasi berbicara ke cluster lewat sini. |
+| etcd | Database tempat semua manifest dan status cluster disimpan. |
+| kube-scheduler | Memilih node untuk tiap pod baru, berdasarkan sisa CPU, memori, dan aturan lain. |
+| kube-controller-manager | Menjalankan controller, yaitu loop yang terus memperbaiki selisih antara keinginan dan kenyataan. |
+
+Hanya kube-apiserver yang membaca dan menulis etcd. Semua komponen lain bekerja dengan memantau perubahan lewat API server.
+
+## Komponen di tiap node
+
+| Komponen | Tugasnya |
+|---|---|
+| kubelet | Agen di tiap node. Menerima daftar pod untuk node-nya, lalu memastikan container-nya berjalan. |
+| container runtime | Program yang benar-benar menjalankan container, misalnya containerd. |
+| kube-proxy | Mengatur aturan jaringan supaya alamat Service diteruskan ke pod yang tepat. |
+
+Selain itu, cluster butuh plugin jaringan (CNI) yang memberi alamat IP ke tiap pod dan menyambungkan pod antar node. kind memakai plugin bernama kindnet.
+
+## Perjalanan sebuah manifest
+
+Saat kamu menerapkan Deployment dengan tiga replika:
+
+1. kubectl mengirim manifest ke kube-apiserver, yang memeriksa formatnya dan menyimpannya di etcd.
+2. Controller Deployment melihat Deployment baru dan membuat ReplicaSet.
+3. Controller ReplicaSet melihat kekurangan tiga pod dan membuat tiga objek pod yang belum punya node.
+4. kube-scheduler melihat pod tanpa node dan menetapkan node untuk tiap pod.
+5. kubelet di node itu melihat ada pod baru untuknya, lalu meminta container runtime mengunduh image dan menjalankan container.
+6. kubelet melaporkan status pod kembali ke API server.
+
+Nggak ada komponen yang memerintah komponen lain secara langsung. Masing-masing memantau API server dan bereaksi terhadap perubahan. Rancangan ini membuat tiap komponen bisa mati dan hidup lagi tanpa merusak keseluruhan.
+
+## Melihat komponennya
+
+Di kind, komponen control plane berjalan sebagai pod di namespace `kube-system`:
+
+```bash title="Terminal"
+kubectl get pods -n kube-system
+```
+
+```text
+NAME                                            READY   STATUS    RESTARTS   AGE
+coredns-66bc5c9577-4kq7m                        1/1     Running   0          6m
+coredns-66bc5c9577-x9d2p                        1/1     Running   0          6m
+etcd-belajar-control-plane                      1/1     Running   0          6m
+kindnet-8vwlt                                   1/1     Running   0          6m
+kube-apiserver-belajar-control-plane            1/1     Running   0          6m
+kube-controller-manager-belajar-control-plane   1/1     Running   0          6m
+kube-proxy-q7r2n                                1/1     Running   0          6m
+kube-scheduler-belajar-control-plane            1/1     Running   0          6m
+```
+
+CoreDNS di daftar itu menyediakan DNS di dalam cluster, supaya pod bisa saling memanggil dengan nama.
+
+<Aside>
+kubelet nggak muncul di daftar itu, karena kubelet berjalan langsung sebagai program di node, bukan sebagai pod. Kalau sebuah node berstatus `NotReady`, kubelet di node itu yang pertama kali perlu dicek.
+</Aside>
+
+## Ringkasan
+
+- Cluster terdiri dari control plane yang mengambil keputusan dan worker node tempat container berjalan.
+- kube-apiserver jadi satu-satunya pintu masuk, dan semua data cluster disimpan di etcd.
+- kube-scheduler memilih node untuk pod, controller memperbaiki selisih, dan kubelet menjalankan container di node.
+- Tiap komponen bekerja dengan memantau API server, bukan dengan saling memerintah langsung.

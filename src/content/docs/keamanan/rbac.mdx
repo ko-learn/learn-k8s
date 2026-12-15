@@ -1,0 +1,119 @@
+---
+title: RBAC
+description: Mengatur siapa boleh melakukan apa di cluster dengan Role, ClusterRole, RoleBinding, dan ServiceAccount, serta cara mengecek izin dengan kubectl auth can-i.
+sidebar:
+  order: 1
+---
+
+import { Aside } from '@astrojs/starlight/components';
+
+Setiap permintaan ke API server dicek dua kali: siapa pengirimnya, dan apakah ia boleh melakukan itu. RBAC (Role-Based Access Control) menjawab pertanyaan kedua.
+
+## Tiga bagian RBAC
+
+- Subjek: siapa yang meminta. Bisa pengguna, grup, atau ServiceAccount yang dipakai program di dalam pod.
+- Role: daftar izin, berupa kata kerja (`get`, `list`, `create`, `delete`, dan lain-lain) terhadap resource tertentu.
+- Binding: pengikat yang memberikan Role ke subjek.
+
+Role berlaku di satu namespace. ClusterRole berlaku di seluruh cluster, atau bisa diikat ke satu namespace lewat RoleBinding.
+
+## Role
+
+Role berikut cuma mengizinkan membaca pod dan log-nya di namespace `toko`:
+
+```yaml title="role-pembaca.yaml"
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: pembaca-pod
+  namespace: toko
+rules:
+  - apiGroups: ['']
+    resources: ['pods', 'pods/log']
+    verbs: ['get', 'list', 'watch']
+```
+
+`apiGroups: ['']` berarti grup inti, tempat pod, Service, dan ConfigMap berada. Deployment ada di grup `apps`, jadi aturan untuk Deployment menulis `apiGroups: ['apps']`.
+
+## ServiceAccount dan RoleBinding
+
+Program yang berjalan di pod memakai ServiceAccount untuk berbicara dengan API server. Buat ServiceAccount, lalu ikat ke Role:
+
+```bash
+kubectl create serviceaccount pemantau -n toko --dry-run=client -o yaml
+```
+
+```text
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: pemantau
+  namespace: toko
+```
+
+```bash
+kubectl create rolebinding pemantau-baca-pod --role=pembaca-pod --serviceaccount=toko:pemantau -n toko --dry-run=client -o yaml
+```
+
+```text
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: pemantau-baca-pod
+  namespace: toko
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: pembaca-pod
+subjects:
+- kind: ServiceAccount
+  name: pemantau
+  namespace: toko
+```
+
+Pod memakai ServiceAccount ini lewat `spec.serviceAccountName: pemantau`. Pod yang nggak menyebutnya memakai ServiceAccount `default` di namespace-nya.
+
+## Mengecek izin
+
+`kubectl auth can-i` menjawab apakah sebuah subjek boleh melakukan sesuatu:
+
+```bash title="Terminal"
+kubectl auth can-i list pods -n toko --as=system:serviceaccount:toko:pemantau
+kubectl auth can-i delete pods -n toko --as=system:serviceaccount:toko:pemantau
+kubectl auth can-i --list -n toko --as=system:serviceaccount:toko:pemantau
+```
+
+```text
+yes
+no
+Resources         Non-Resource URLs   Resource Names   Verbs
+pods/log          []                  []               [get list watch]
+pods              []                  []               [get list watch]
+...
+```
+
+Opsi `--as` meminjam identitas subjek lain, jadi kamu bisa menguji Role sebelum memberikannya ke program sungguhan.
+
+## Prinsip izin paling sedikit
+
+RBAC cuma bisa menambah izin, nggak ada aturan "larang". Jadi mulailah dari izin kosong dan tambahkan yang benar-benar dibutuhkan. Beberapa hal yang perlu dihindari:
+
+- Memberi ClusterRole `cluster-admin` ke aplikasi atau pipeline CI.
+- Memakai `*` di `verbs` atau `resources`.
+- Memberi izin `get` atau `list` untuk `secrets` ke ServiceAccount yang nggak butuh, karena itu sama dengan bisa membaca semua password di namespace itu.
+
+<Aside type="danger">
+Izin `create` pada pod juga berbahaya. Siapa pun yang bisa membuat pod bisa me-mount Secret apa pun di namespace itu ke pod buatannya, lalu membacanya.
+</Aside>
+
+<Aside type="tip" title="Kalau dikerjakan AI agent">
+Kalau agent menambah Role atau ClusterRole, jalankan `kubectl auth can-i --list --as=system:serviceaccount:<namespace>:<nama>` dan baca setiap baris. Tolak perubahan yang memberi `*`, `secrets`, atau binding ke `cluster-admin` tanpa alasan yang jelas.
+</Aside>
+
+## Ringkasan
+
+- RBAC terdiri dari subjek, Role yang berisi izin, dan binding yang mengikat keduanya.
+- Role berlaku di satu namespace, ClusterRole di seluruh cluster.
+- Program di pod memakai ServiceAccount, yang dipilih lewat `serviceAccountName`.
+- `kubectl auth can-i --as=...` menguji izin sebelum dipakai sungguhan.
+- Berikan izin sesedikit mungkin, dan hati-hati dengan `secrets`, `*`, dan `cluster-admin`.

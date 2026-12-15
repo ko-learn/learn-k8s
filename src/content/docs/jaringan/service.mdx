@@ -1,0 +1,114 @@
+---
+title: Service
+description: Service sebagai alamat tetap untuk sekumpulan pod, jenis ClusterIP, NodePort, dan LoadBalancer, DNS di dalam cluster, serta cara mengecek pod mana yang jadi tujuan.
+sidebar:
+  order: 1
+---
+
+import { Aside } from '@astrojs/starlight/components';
+
+Pod datang dan pergi, dan alamat IP-nya berubah tiap kali dibuat ulang. Service memberi satu alamat dan nama yang tetap, lalu membagi lalu lintas ke pod-pod yang cocok dengan selector-nya.
+
+## Membuat Service
+
+Service memilih pod lewat label. Kerangkanya bisa dibuat tanpa cluster:
+
+```bash
+kubectl create service clusterip toko-web --tcp=80:8080 --dry-run=client -o yaml
+```
+
+```text
+apiVersion: v1
+kind: Service
+metadata:
+  labels:
+    app: toko-web
+  name: toko-web
+spec:
+  ports:
+  - name: 80-8080
+    port: 80
+    protocol: TCP
+    targetPort: 8080
+  selector:
+    app: toko-web
+  type: ClusterIP
+status:
+  loadBalancer: {}
+```
+
+`--tcp=80:8080` berarti Service menerima di port 80 dan meneruskan ke port 8080 di pod. Kalau kamu membuat Service dari command line, selector-nya otomatis `app: <nama>`. Versi manifest yang dirapikan:
+
+```yaml title="service.yaml"
+apiVersion: v1
+kind: Service
+metadata:
+  name: toko-web
+spec:
+  selector:
+    app: toko-web
+  ports:
+    - port: 80
+      targetPort: 80
+```
+
+Service ini meneruskan port 80 ke port 80 milik semua pod berlabel `app: toko-web`, misalnya pod dari Deployment di bab [Deployment](../../workload/deployment/).
+
+## Jenis Service
+
+| Jenis | Bisa dijangkau dari | Dipakai untuk |
+|---|---|---|
+| `ClusterIP` | Dalam cluster saja | Komunikasi antar aplikasi. Ini jenis bawaan. |
+| `NodePort` | Port 30000 sampai 32767 di setiap node | Uji coba, atau di belakang load balancer milikmu sendiri. |
+| `LoadBalancer` | Alamat publik dari penyedia cloud | Membuka aplikasi ke internet di cloud. |
+
+Di cluster kind, `LoadBalancer` nggak mendapat alamat publik karena nggak ada penyedia cloud, jadi statusnya `<pending>`. Untuk membuka aplikasi dari laptop, `kubectl port-forward service/toko-web 8080:80` sudah cukup.
+
+## DNS di dalam cluster
+
+CoreDNS memberi nama untuk setiap Service dengan pola `<service>.<namespace>.svc.cluster.local`. Pod di namespace yang sama cukup memakai nama pendeknya:
+
+```bash title="Terminal"
+kubectl run tes --rm -it --image=busybox:1.37 --restart=Never -- wget -qO- http://toko-web
+```
+
+```text
+<!DOCTYPE html>
+<html>
+<head>
+<title>Welcome to nginx!</title>
+...
+pod "tes" deleted
+```
+
+Dari namespace lain, pakai `toko-web.default` atau nama lengkapnya. Karena itu konfigurasi aplikasi biasanya cukup menulis `http://toko-api` atau `postgres:5432`, tanpa alamat IP.
+
+## Endpoint: pod mana yang dituju
+
+Service mencatat alamat pod yang cocok dengan selector-nya dan sedang siap menerima lalu lintas. Daftar itu bisa dilihat:
+
+```bash title="Terminal"
+kubectl get endpointslices -l kubernetes.io/service-name=toko-web
+```
+
+```text
+NAME             ADDRESSTYPE   PORTS   ENDPOINTS                           AGE
+toko-web-x7k2p   IPv4          80      10.244.0.6,10.244.0.7,10.244.0.8   3m
+```
+
+Kalau kolom `ENDPOINTS` kosong, Service nggak menemukan pod sama sekali. Penyebab tersering: label di selector Service beda dengan label pod, atau pod-nya belum lolos readiness probe.
+
+<Aside type="caution">
+`port` milik Service dan `targetPort` milik pod sering tertukar. `targetPort` harus sama dengan port yang benar-benar dibuka program di dalam container. Kalau salah, endpoint tetap terisi tapi koneksi ditolak.
+</Aside>
+
+<Aside type="tip" title="Kalau dikerjakan AI agent">
+Setelah agent membuat Service, jalankan `kubectl get endpointslices -l kubernetes.io/service-name=<nama>` dan pastikan kolom `ENDPOINTS` berisi alamat pod. Lalu bandingkan `selector` di Service dengan output `kubectl get pods --show-labels`.
+</Aside>
+
+## Ringkasan
+
+- Service memberi nama dan alamat tetap untuk sekumpulan pod yang dipilih lewat label.
+- `ClusterIP` untuk dalam cluster, `NodePort` membuka port di node, dan `LoadBalancer` meminta alamat publik dari cloud.
+- Pod bisa memanggil Service dengan nama, misalnya `http://toko-web`, berkat CoreDNS.
+- Endpoint yang kosong berarti selector nggak cocok dengan pod atau pod-nya belum siap.

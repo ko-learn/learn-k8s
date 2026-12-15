@@ -1,0 +1,152 @@
+---
+title: Deployment
+description: Deployment dan ReplicaSet, menjaga jumlah replika, rolling update ke versi baru, memantau rollout, dan kembali ke versi sebelumnya.
+sidebar:
+  order: 2
+---
+
+import { Aside } from '@astrojs/starlight/components';
+
+Deployment jadi cara paling umum menjalankan aplikasi di Kubernetes. Ia menjaga jumlah pod tetap sesuai keinginanmu dan mengganti pod lama dengan versi baru secara bertahap.
+
+## Membuat kerangka manifest
+
+Menulis YAML dari nol gampang salah ketik. kubectl bisa membuatkan kerangkanya tanpa mengirim apa pun ke cluster, berkat opsi `--dry-run=client`:
+
+```bash
+kubectl create deployment toko-web --image=nginx:1.27 --replicas=3 --port=80 \
+  --dry-run=client -o yaml
+```
+
+```text
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  labels:
+    app: toko-web
+  name: toko-web
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: toko-web
+  strategy: {}
+  template:
+    metadata:
+      labels:
+        app: toko-web
+    spec:
+      containers:
+      - image: nginx:1.27
+        name: nginx
+        ports:
+        - containerPort: 80
+        resources: {}
+status: {}
+```
+
+Simpan output itu ke file dengan menambahkan `> deployment.yaml`, lalu rapikan. Kolom `status: {}`, `strategy: {}`, `resources: {}`, dan `creationTimestamp: null` boleh dibuang. Hasilnya kurang lebih seperti ini:
+
+```yaml title="deployment.yaml"
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: toko-web
+  labels:
+    app: toko-web
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: toko-web
+  template:
+    metadata:
+      labels:
+        app: toko-web
+    spec:
+      containers:
+        - name: web
+          image: nginx:1.27
+          ports:
+            - containerPort: 80
+```
+
+Bagian `template` berisi cetakan pod. `selector` memberi tahu Deployment pod mana miliknya, yaitu pod dengan label `app: toko-web`. Label di `selector` dan di `template` harus sama.
+
+## Deployment, ReplicaSet, dan pod
+
+```bash title="Terminal"
+kubectl apply -f deployment.yaml
+kubectl get deployment,replicaset,pods
+```
+
+```text
+NAME                       READY   UP-TO-DATE   AVAILABLE   AGE
+deployment.apps/toko-web   3/3     3            3           20s
+
+NAME                                  DESIRED   CURRENT   READY   AGE
+replicaset.apps/toko-web-7c9d8b6f5d   3         3         3       20s
+
+NAME                            READY   STATUS    RESTARTS   AGE
+pod/toko-web-7c9d8b6f5d-8kzq2   1/1     Running   0          20s
+pod/toko-web-7c9d8b6f5d-fm4tx   1/1     Running   0          20s
+pod/toko-web-7c9d8b6f5d-wq9hl   1/1     Running   0          20s
+```
+
+Deployment nggak membuat pod sendiri. Ia membuat ReplicaSet, dan ReplicaSet yang menjaga jumlah pod. Nama pod tersusun dari nama Deployment, kode template, dan akhiran acak.
+
+Coba hapus satu pod. Dalam beberapa detik ReplicaSet membuat penggantinya, karena jumlahnya kurang dari tiga.
+
+## Rolling update
+
+Untuk merilis versi baru, ubah image di manifest lalu terapkan lagi, atau pakai perintah singkat:
+
+```bash title="Terminal"
+kubectl set image deployment/toko-web web=nginx:1.28
+kubectl rollout status deployment/toko-web
+```
+
+```text
+deployment.apps/toko-web image updated
+Waiting for deployment "toko-web" rollout to finish: 1 out of 3 new replicas have been updated...
+Waiting for deployment "toko-web" rollout to finish: 2 out of 3 new replicas have been updated...
+Waiting for deployment "toko-web" rollout to finish: 1 old replicas are pending termination...
+deployment "toko-web" successfully rolled out
+```
+
+Deployment membuat ReplicaSet baru untuk versi baru, lalu menaikkan jumlah pod baru sambil menurunkan pod lama sedikit demi sedikit. Secara bawaan, selama proses itu jumlah pod boleh lebih 25% dari target (`maxSurge`) dan boleh kurang 25% (`maxUnavailable`). Pengguna tetap dilayani sepanjang rilis.
+
+## Kembali ke versi sebelumnya
+
+ReplicaSet lama nggak dihapus, cuma dikecilkan ke nol. Karena itu kembali ke versi sebelumnya bisa dilakukan dengan cepat:
+
+```bash title="Terminal"
+kubectl rollout history deployment/toko-web
+kubectl rollout undo deployment/toko-web
+```
+
+```text
+deployment.apps/toko-web
+REVISION  CHANGE-CAUSE
+1         <none>
+2         <none>
+
+deployment.apps/toko-web rolled back
+```
+
+Secara bawaan, Deployment menyimpan 10 ReplicaSet lama, diatur lewat `revisionHistoryLimit`.
+
+<Aside type="caution">
+Hindari tag `latest` untuk image. Kalau manifest tetap menulis `latest`, Kubernetes nggak melihat perubahan apa pun saat kamu merilis image baru, dan pod yang berbeda bisa menjalankan versi berbeda tergantung kapan image-nya diunduh. Pakai tag versi yang jelas, seperti `1.28` atau hash commit.
+</Aside>
+
+<Aside type="tip" title="Kalau dikerjakan AI agent">
+Kalau agent mengubah manifest Deployment, jalankan `kubectl diff -f deployment.yaml` sebelum `apply` untuk melihat perubahan yang akan terjadi di cluster. Setelah `apply`, jalankan `kubectl rollout status deployment/toko-web` dan pastikan baris terakhirnya `successfully rolled out`.
+</Aside>
+
+## Ringkasan
+
+- Deployment menjaga jumlah pod lewat ReplicaSet, dan membuat pod baru kalau ada yang hilang.
+- `kubectl create deployment ... --dry-run=client -o yaml` membuat kerangka manifest tanpa menyentuh cluster.
+- Mengubah image memicu rolling update: pod lama diganti pod baru secara bertahap.
+- `kubectl rollout status` memantau rilis, dan `kubectl rollout undo` kembali ke versi sebelumnya.

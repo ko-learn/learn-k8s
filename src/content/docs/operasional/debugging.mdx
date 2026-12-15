@@ -1,0 +1,98 @@
+---
+title: Debugging
+description: Urutan langkah saat pod bermasalah, arti status yang sering muncul seperti ImagePullBackOff dan CrashLoopBackOff, serta perintah describe, logs, events, dan exec.
+sidebar:
+  order: 1
+---
+
+import { Aside } from '@astrojs/starlight/components';
+
+Saat aplikasi di Kubernetes nggak jalan, informasinya tersebar di beberapa tempat: status pod, event, dan log container. Bab ini menyusun urutan langkah untuk menemukannya.
+
+## 1. Lihat status pod
+
+```bash title="Terminal"
+kubectl get pods
+```
+
+```text
+NAME                        READY   STATUS             RESTARTS      AGE
+toko-api-5d9c8b7f6-2xk4p    0/1     CrashLoopBackOff   5 (40s ago)   4m
+toko-web-7c9d8b6f5d-8kzq2   0/1     ImagePullBackOff   0             4m
+toko-db-0                   0/1     Pending            0             4m
+```
+
+Kolom `STATUS` biasanya sudah menunjukkan arah:
+
+| Status | Artinya | Cek ini |
+|---|---|---|
+| `Pending` | Belum dapat node | Event: kurang CPU atau memori, atau PVC belum tersedia |
+| `ImagePullBackOff` | Image gagal diunduh | Nama dan tag image, akses ke registry privat |
+| `CrashLoopBackOff` | Container terus mati setelah menyala | Log container sebelumnya |
+| `CreateContainerConfigError` | Konfigurasi pod salah | ConfigMap atau Secret yang dirujuk belum ada |
+| `Running` tapi `READY 0/1` | Readiness probe gagal | Path dan port probe |
+
+## 2. describe dan event
+
+`kubectl describe` menampilkan detail pod, dan bagian paling bergunanya ada di paling bawah: `Events`.
+
+```bash title="Terminal"
+kubectl describe pod toko-web-7c9d8b6f5d-8kzq2
+```
+
+```text
+...
+Events:
+  Type     Reason     Age                From               Message
+  ----     ------     ----               ----               -------
+  Normal   Scheduled  4m                 default-scheduler  Successfully assigned default/toko-web-7c9d8b6f5d-8kzq2 to belajar-control-plane
+  Normal   Pulling    2m (x4 over 4m)    kubelet            Pulling image "nginx:1.72"
+  Warning  Failed     2m (x4 over 4m)    kubelet            Failed to pull image "nginx:1.72": not found
+```
+
+Tag `1.72` salah ketik dari `1.27`. Untuk melihat event seluruh namespace secara berurutan:
+
+```bash title="Terminal"
+kubectl get events --sort-by=.lastTimestamp
+```
+
+## 3. Log container
+
+```bash title="Terminal"
+kubectl logs toko-api-5d9c8b7f6-2xk4p --previous
+```
+
+```text
+Error: environment variable DATABASE_URL is required
+```
+
+Untuk pod yang terus crash, log container saat ini sering masih kosong. Opsi `--previous` menampilkan log container yang baru saja mati, yang biasanya berisi penyebabnya. Opsi lain yang berguna: `-f` untuk mengikuti log, `--tail=50`, dan `-c <nama>` untuk memilih container kalau pod berisi lebih dari satu.
+
+## 4. Masuk ke dalam
+
+Kalau log nggak cukup, jalankan perintah langsung di container:
+
+```bash title="Terminal"
+kubectl exec -it toko-api-5d9c8b7f6-2xk4p -- sh
+```
+
+Banyak image produksi nggak punya shell sama sekali. Untuk kasus itu, `kubectl debug` menempelkan container sementara berisi alat-alat ke pod yang sedang berjalan:
+
+```bash title="Terminal"
+kubectl debug -it toko-api-5d9c8b7f6-2xk4p --image=busybox:1.37 --target=api
+```
+
+## 5. Cek dari sisi jaringan
+
+Kalau pod sehat tapi aplikasinya nggak bisa dijangkau, lanjutkan ke Service: cek endpoint-nya seperti di bab [Service](../../jaringan/service/), lalu tes dari pod lain dengan `wget` atau `curl` ke nama Service-nya.
+
+<Aside type="tip" title="Kalau dikerjakan AI agent">
+Minta agent menyertakan output `kubectl describe pod` (bagian `Events`) dan `kubectl logs --previous` sebelum ia mengusulkan perbaikan. Kalau ia mengusulkan menaikkan limit memori, cek dulu apakah `lastState.terminated.reason` memang `OOMKilled`.
+</Aside>
+
+## Ringkasan
+
+- Mulai dari `kubectl get pods`: kolom `STATUS` menunjukkan ke mana harus melihat.
+- `kubectl describe` dan bagian `Events` menjelaskan masalah penjadwalan dan pengunduhan image.
+- `kubectl logs --previous` menampilkan penyebab container yang terus crash.
+- `kubectl exec` dan `kubectl debug` dipakai untuk memeriksa dari dalam pod.

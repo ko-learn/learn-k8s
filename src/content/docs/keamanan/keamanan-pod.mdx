@@ -1,0 +1,118 @@
+---
+title: Keamanan Pod
+description: Membatasi apa yang bisa dilakukan container lewat securityContext, menerapkan Pod Security Standards per namespace, dan membatasi lalu lintas antar pod dengan NetworkPolicy.
+sidebar:
+  order: 2
+---
+
+import { Aside } from '@astrojs/starlight/components';
+
+RBAC membatasi siapa yang boleh mengubah cluster. Bab ini membahas sisi lainnya: kalau sebuah aplikasi berhasil dibobol, seberapa jauh penyerang bisa bergerak dari dalam container itu.
+
+## securityContext
+
+Secara bawaan, banyak image menjalankan program sebagai root. `securityContext` mengubah itu dan mencabut hak yang nggak dibutuhkan:
+
+```yaml title="pod-aman.yaml"
+apiVersion: v1
+kind: Pod
+metadata:
+  name: toko-api
+spec:
+  securityContext:
+    runAsNonRoot: true
+    runAsUser: 10001
+    seccompProfile:
+      type: RuntimeDefault
+  containers:
+    - name: api
+      image: nginxinc/nginx-unprivileged:1.27
+      securityContext:
+        allowPrivilegeEscalation: false
+        readOnlyRootFilesystem: true
+        capabilities:
+          drop: ['ALL']
+      volumeMounts:
+        - name: tmp
+          mountPath: /tmp
+  volumes:
+    - name: tmp
+      emptyDir: {}
+```
+
+| Pengaturan | Efeknya |
+|---|---|
+| `runAsNonRoot: true` | Pod ditolak kalau image mencoba jalan sebagai root |
+| `allowPrivilegeEscalation: false` | Program nggak bisa menaikkan haknya sendiri, misalnya lewat `sudo` |
+| `readOnlyRootFilesystem: true` | Filesystem container nggak bisa ditulis; folder yang perlu ditulis diberi volume sendiri |
+| `capabilities.drop: ['ALL']` | Semua hak khusus kernel dicabut |
+| `seccompProfile: RuntimeDefault` | System call yang jarang dipakai dan berbahaya diblokir |
+
+Image `nginxinc/nginx-unprivileged` dipakai karena nginx biasa butuh root untuk listen di port 80. Versi ini listen di port 8080.
+
+## Pod Security Standards
+
+Kubernetes menyediakan tiga tingkat aturan bawaan yang bisa diterapkan per namespace lewat label:
+
+| Tingkat | Isinya |
+|---|---|
+| `privileged` | Tanpa batasan |
+| `baseline` | Melarang hal yang jelas berbahaya, seperti container privileged dan akses ke jaringan host |
+| `restricted` | Mewajibkan semua pengaturan di tabel sebelumnya |
+
+```bash title="Terminal"
+kubectl label namespace toko pod-security.kubernetes.io/enforce=restricted
+kubectl run coba --image=nginx:1.27 -n toko
+```
+
+```text
+namespace/toko labeled
+Error from server (Forbidden): pods "coba" is forbidden: violates PodSecurity "restricted:latest": allowPrivilegeEscalation != false (container "coba" must set securityContext.allowPrivilegeEscalation=false), unrestricted capabilities (container "coba" must set securityContext.capabilities.drop=["ALL"]), runAsNonRoot != true (pod or container "coba" must set securityContext.runAsNonRoot=true), seccompProfile (pod or container "coba" must set securityContext.seccompProfile.type to "RuntimeDefault" or "Localhost")
+```
+
+Ganti `enforce` dengan `warn` untuk mencoba dulu: pod tetap dibuat, tapi kamu mendapat peringatan.
+
+## NetworkPolicy
+
+Secara bawaan, semua pod bisa menghubungi semua pod lain. NetworkPolicy membatasinya. Pola yang umum: tolak semua lalu lintas masuk di namespace, lalu izinkan jalur yang perlu saja.
+
+```yaml title="netpol.yaml"
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: tolak-semua
+  namespace: toko
+spec:
+  podSelector: {}
+  policyTypes: ['Ingress']
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: api-ke-db
+  namespace: toko
+spec:
+  podSelector:
+    matchLabels:
+      app: toko-db
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              app: toko-api
+      ports:
+        - port: 5432
+```
+
+Policy pertama memilih semua pod (`podSelector: {}`) tanpa aturan izin, jadi semua lalu lintas masuk ditolak. Policy kedua membuka port 5432 di pod database, cuma dari pod `toko-api`.
+
+<Aside type="caution">
+NetworkPolicy cuma berjalan kalau plugin jaringan cluster mendukungnya, misalnya Calico atau Cilium. kindnet bawaan kind belum lama mendukungnya, sementara beberapa plugin lain mengabaikannya diam-diam. Selalu uji dengan mencoba koneksi yang seharusnya ditolak.
+</Aside>
+
+## Ringkasan
+
+- `securityContext` menjalankan container tanpa root, dengan filesystem read-only dan hak kernel dicabut.
+- Pod Security Standards menolak pod yang nggak memenuhi tingkat `baseline` atau `restricted` di sebuah namespace.
+- NetworkPolicy membatasi pod mana yang boleh menghubungi pod lain.
+- Uji aturan keamanan dengan mencoba hal yang seharusnya ditolak.

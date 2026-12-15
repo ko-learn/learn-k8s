@@ -1,0 +1,81 @@
+---
+title: Pengenalan Kubernetes
+description: Masalah yang diselesaikan Kubernetes, cara kerjanya yang deklaratif, istilah dasar yang bakal sering muncul, dan kapan kamu sebenarnya belum butuh Kubernetes.
+sidebar:
+  order: 1
+---
+
+import { Aside } from '@astrojs/starlight/components';
+
+Kubernetes menjalankan container di sekumpulan mesin dan menjaganya tetap berjalan sesuai keinginanmu. Sebelum masuk ke perintah dan YAML, bab ini membahas masalah apa yang sebenarnya diselesaikan Kubernetes.
+
+## Dari satu server ke banyak server
+
+Bayangkan aplikasi toko online yang dikemas sebagai container. Di satu server, menjalankannya cukup dengan `docker run`. Masalah mulai muncul saat aplikasinya tumbuh:
+
+- Pengunjung bertambah, jadi aplikasi perlu dijalankan sepuluh salinan di lima server.
+- Salah satu server mati tengah malam, dan salinan di dalamnya harus dipindah ke server lain.
+- Versi baru harus dirilis tanpa membuat situs mati sedetik pun.
+- Salinan yang macet harus dikenali dan dinyalakan ulang otomatis.
+
+Mengurus semua itu dengan skrip buatan sendiri cepat jadi rumit. Kubernetes mengambil alih pekerjaan ini: kamu menyerahkan sekumpulan mesin, dan Kubernetes memutuskan container mana jalan di mesin mana.
+
+## Deklaratif: tulis keinginan, bukan langkah
+
+Cara kerja Kubernetes berbeda dengan menjalankan perintah satu per satu. Kamu menulis kondisi yang kamu inginkan, misalnya "aplikasi toko versi 1.4 harus berjalan tiga salinan", dalam bentuk file YAML yang disebut manifest. Kubernetes lalu terus-menerus membandingkan kondisi nyata dengan keinginan itu dan memperbaiki selisihnya.
+
+```yaml title="contoh-keinginan.yaml"
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: toko-web
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: toko-web
+  template:
+    metadata:
+      labels:
+        app: toko-web
+    spec:
+      containers:
+        - name: web
+          image: nginx:1.27
+```
+
+Kalau satu salinan mati, Kubernetes melihat jumlahnya tinggal dua dan menyalakan satu lagi. Kamu nggak perlu menulis perintah "nyalakan ulang"; cukup keinginan "harus tiga".
+
+Pola membandingkan dan memperbaiki ini disebut reconciliation loop, dan hampir semua bagian Kubernetes bekerja dengan cara itu.
+
+## Istilah yang bakal sering muncul
+
+| Istilah | Artinya |
+|---|---|
+| Cluster | Sekumpulan mesin yang dikelola satu Kubernetes |
+| Node | Satu mesin di dalam cluster, fisik atau virtual |
+| Pod | Unit terkecil yang dijalankan: satu container atau lebih yang selalu berjalan bersama |
+| Deployment | Pengelola pod yang menjaga jumlah salinan dan mengatur rilis versi baru |
+| Service | Alamat tetap untuk menjangkau sekumpulan pod |
+| Namespace | Pembagian cluster jadi ruang-ruang terpisah |
+| Manifest | File YAML yang menuliskan keinginanmu |
+| `kubectl` | Program command line untuk berbicara dengan cluster |
+
+Semua istilah itu dibahas satu per satu di bab-bab berikutnya.
+
+## Kapan belum butuh Kubernetes
+
+Kubernetes menyelesaikan masalah orang yang menjalankan banyak layanan di banyak mesin, dan ongkosnya nyata: konsep yang banyak, komponen yang harus dirawat, dan cara debugging yang berbeda.
+
+Kalau aplikasimu cuma satu atau dua layanan, platform seperti layanan container terkelola, PaaS, atau satu VM dengan Docker Compose sering lebih masuk akal. Kubernetes mulai sepadan saat tim mengelola banyak layanan, butuh rilis tanpa downtime yang rutin, atau perusahaanmu memang sudah memakainya.
+
+<Aside>
+Belajar Kubernetes tetap berguna walaupun proyekmu belum memakainya. Banyak platform modern, dari layanan serverless sampai platform data, dibangun di atasnya, dan istilahnya muncul di mana-mana.
+</Aside>
+
+## Ringkasan
+
+- Kubernetes menjalankan container di banyak mesin dan menjaganya tetap sesuai keinginanmu.
+- Kamu menulis kondisi yang diinginkan dalam manifest YAML, dan Kubernetes terus memperbaiki selisih antara keinginan dan kenyataan.
+- Istilah dasarnya: cluster, node, pod, Deployment, Service, namespace, dan `kubectl`.
+- Untuk aplikasi kecil, platform yang lebih sederhana sering lebih masuk akal daripada Kubernetes.

@@ -1,0 +1,99 @@
+---
+title: Label dan Namespace
+description: Label dan selector untuk mengelompokkan objek, annotation untuk catatan tambahan, dan namespace untuk membagi cluster jadi ruang-ruang terpisah.
+sidebar:
+  order: 3
+---
+
+import { Aside } from '@astrojs/starlight/components';
+
+Cluster yang menjalankan puluhan aplikasi bisa berisi ratusan pod. Label membantu kamu memilih pod yang tepat, dan namespace memisahkan objek milik tim atau lingkungan yang berbeda.
+
+## Label
+
+Label berupa pasangan kunci dan nilai yang ditempel di `metadata` objek apa pun:
+
+```yaml title="pod-label.yaml"
+apiVersion: v1
+kind: Pod
+metadata:
+  name: toko-api-1
+  labels:
+    app: toko-api
+    tier: backend
+    env: staging
+spec:
+  containers:
+    - name: api
+      image: nginx:1.27
+```
+
+Label nggak punya arti bagi Kubernetes sampai ada yang memakainya. Kamu bebas memilih kunci, tapi tim biasanya sepakat memakai kunci yang sama di semua aplikasi, misalnya `app`, `tier`, dan `env`. Kubernetes juga merekomendasikan kunci baku seperti `app.kubernetes.io/name` dan `app.kubernetes.io/version`.
+
+## Selector
+
+Selector memilih objek berdasarkan label. Di command line, opsi `-l` dipakai untuk menyaring:
+
+```bash title="Terminal"
+kubectl get pods -l app=toko-api
+kubectl get pods -l 'env in (staging,dev)',tier=backend
+kubectl get pods --show-labels
+```
+
+```text
+NAME         READY   STATUS    RESTARTS   AGE
+toko-api-1   1/1     Running   0          2m
+```
+
+Selector juga jadi perekat antar objek. Deployment menemukan pod miliknya lewat `selector.matchLabels`, dan Service (dibahas di bab [Service](../../jaringan/service/)) memilih pod tujuan dengan cara yang sama. Kalau label pod salah ketik, Service nggak menemukan pod itu, tanpa pesan error apa pun.
+
+## Annotation
+
+Annotation mirip label tapi bukan untuk memilih objek. Isinya catatan untuk manusia atau program lain, dan nilainya boleh panjang:
+
+```yaml title="annotation.yaml"
+metadata:
+  annotations:
+    toko.example/pemilik: tim-pembayaran
+    toko.example/runbook: https://wiki.toko.example/runbook/api
+```
+
+Banyak alat membaca annotation sebagai pengaturan, misalnya Ingress controller yang membaca annotation untuk batas ukuran upload.
+
+## Namespace
+
+Namespace membagi satu cluster jadi beberapa ruang. Nama objek cukup unik di dalam satu namespace, jadi Deployment `toko-web` bisa ada di namespace `staging` dan `produksi` sekaligus. Kerangka manifest namespace bisa dibuat tanpa cluster:
+
+```bash
+kubectl create namespace toko-staging --dry-run=client -o yaml
+```
+
+```text
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: toko-staging
+spec: {}
+status: {}
+```
+
+Cluster baru sudah punya beberapa namespace bawaan: `default` untuk objek yang dibuat tanpa menyebut namespace, `kube-system` untuk komponen cluster, serta `kube-public` dan `kube-node-lease` untuk keperluan internal.
+
+```bash title="Terminal"
+kubectl get pods -n toko-staging
+kubectl get pods -A
+kubectl config set-context --current --namespace=toko-staging
+```
+
+Opsi `-n` memilih namespace, `-A` menampilkan semua namespace, dan perintah terakhir mengganti namespace bawaan context-mu supaya nggak perlu menulis `-n` terus.
+
+<Aside type="caution">
+Namespace memisahkan nama, bukan jaringan. Secara bawaan, pod di namespace `staging` tetap bisa menghubungi pod di namespace `produksi`. Untuk membatasinya, kamu butuh NetworkPolicy, yang dibahas di bab [Keamanan Pod](../../keamanan/keamanan-pod/).
+</Aside>
+
+## Ringkasan
+
+- Label berupa pasangan kunci dan nilai untuk mengelompokkan objek, dan selector memilih objek berdasarkan label.
+- Deployment dan Service menemukan pod lewat selector, jadi label yang salah ketik membuat pod nggak ditemukan.
+- Annotation menyimpan catatan atau pengaturan yang nggak dipakai untuk memilih objek.
+- Namespace membagi cluster jadi ruang dengan nama-nama terpisah, tapi nggak mengisolasi jaringan.
