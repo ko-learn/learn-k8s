@@ -4,6 +4,8 @@ description: "Materi Kubernetes dalam bahasa Indonesia, dari pod pertama sampai 
 template: splash
 hero:
   tagline: "Belajar Kubernetes dari nol dalam bahasa Indonesia, memakai cluster lokal di laptopmu sendiri."
+  image:
+    html: "<div class=\"hero-term\" aria-hidden=\"true\"><div class=\"hero-term__bar\"><i></i><i></i><i></i><span>deployment.yaml</span></div><pre>apiVersion: apps/v1\nkind: Deployment\nspec:\n  replicas: 3\n  template:\n    spec:\n      containers:\n        - name: web\n          image: shop/web:1.0</pre></div>"
   actions:
     - text: Mulai belajar
       link: getting-started/introduction/
@@ -14,6 +16,12 @@ hero:
 ---
 
 import { Card, CardGrid, LinkCard, Steps } from '@astrojs/starlight/components';
+
+<div class="home-stats">
+	<div><strong>18</strong><span>bab pendek</span></div>
+	<div><strong>6</strong><span>bagian materi</span></div>
+	<div><strong>79</strong><span>blok kode untuk dicoba</span></div>
+</div>
 
 ## Isi materi
 
