@@ -45,7 +45,7 @@ NAME         READY   STATUS    RESTARTS   AGE
 shop-api-1   1/1     Running   0          2m
 ```
 
-Selector juga jadi perekat antar objek. Deployment menemukan pod miliknya lewat `selector.matchLabels`, dan Service (dibahas di bab [Service](../../jaringan/service/)) memilih pod tujuan dengan cara yang sama. Kalau label pod salah ketik, Service nggak menemukan pod itu, tanpa pesan error apa pun.
+Selector juga jadi perekat antar objek. Deployment menemukan pod miliknya lewat `selector.matchLabels`, dan Service (dibahas di bab [Service](../../networking/service/)) memilih pod tujuan dengan cara yang sama. Kalau label pod salah ketik, Service nggak menemukan pod itu, tanpa pesan error apa pun.
 
 ## Annotation
 
@@ -88,7 +88,7 @@ kubectl config set-context --current --namespace=shop-staging
 Opsi `-n` memilih namespace, `-A` menampilkan semua namespace, dan perintah terakhir mengganti namespace bawaan context-mu supaya nggak perlu menulis `-n` terus.
 
 <Aside type="caution">
-Namespace memisahkan nama, bukan jaringan. Secara bawaan, pod di namespace `staging` tetap bisa menghubungi pod di namespace `production`. Untuk membatasinya, kamu butuh NetworkPolicy, yang dibahas di bab [Keamanan Pod](../../keamanan/keamanan-pod/).
+Namespace memisahkan nama, bukan jaringan. Secara bawaan, pod di namespace `staging` tetap bisa menghubungi pod di namespace `production`. Untuk membatasinya, kamu butuh NetworkPolicy, yang dibahas di bab [Keamanan Pod](../../security/pod-security/).
 </Aside>
 
 ## Ringkasan

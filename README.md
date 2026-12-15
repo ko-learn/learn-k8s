@@ -22,12 +22,12 @@ The lessons are located in `src/content/docs/`, with one folder per section:
 
 | Folder | Topics |
 |---|---|
-| `mulai/` | Introduction, setup with a local cluster, cluster architecture |
-| `workload/` | Pods, Deployments, labels and namespaces, Jobs and CronJobs |
-| `jaringan/` | Services, Ingress |
-| `konfigurasi/` | ConfigMaps and Secrets, resources and probes, volumes |
-| `operasional/` | Debugging, scaling, Kustomize, Helm |
-| `keamanan/` | RBAC and service accounts, pod security and network policies |
+| `getting-started/` | Introduction, setup with a local cluster, cluster architecture |
+| `workloads/` | Pods, Deployments, labels and namespaces, Jobs and CronJobs |
+| `networking/` | Services, Ingress |
+| `configuration/` | ConfigMaps and Secrets, resources and probes, volumes |
+| `operations/` | Debugging, scaling, Kustomize, Helm |
+| `security/` | RBAC and service accounts, pod security and network policies |
 
 The order of chapters in the sidebar is controlled by `sidebar.order` in each file's frontmatter.
 

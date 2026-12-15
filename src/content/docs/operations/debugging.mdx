@@ -84,7 +84,7 @@ kubectl debug -it shop-api-5d9c8b7f6-2xk4p --image=busybox:1.37 --target=api
 
 ## 5. Cek dari sisi jaringan
 
-Kalau pod sehat tapi aplikasinya nggak bisa dijangkau, lanjutkan ke Service: cek endpoint-nya seperti di bab [Service](../../jaringan/service/), lalu tes dari pod lain dengan `wget` atau `curl` ke nama Service-nya.
+Kalau pod sehat tapi aplikasinya nggak bisa dijangkau, lanjutkan ke Service: cek endpoint-nya seperti di bab [Service](../../networking/service/), lalu tes dari pod lain dengan `wget` atau `curl` ke nama Service-nya.
 
 <Aside type="tip" title="Kalau dikerjakan AI agent">
 Minta agent menyertakan output `kubectl describe pod` (bagian `Events`) dan `kubectl logs --previous` sebelum ia mengusulkan perbaikan. Kalau ia mengusulkan menaikkan limit memori, cek dulu apakah `lastState.terminated.reason` memang `OOMKilled`.
