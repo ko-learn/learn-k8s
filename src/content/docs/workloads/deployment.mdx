@@ -9,6 +9,8 @@ import { Aside } from '@astrojs/starlight/components';
 
 Deployment jadi cara paling umum menjalankan aplikasi di Kubernetes. Ia menjaga jumlah pod tetap sesuai keinginanmu dan mengganti pod lama dengan versi baru secara bertahap.
 
+![Deployment mengelola ReplicaSet, ReplicaSet mengelola pod](../../../assets/diagrams/deployment-chain.svg)
+
 ## Membuat kerangka manifest
 
 Menulis YAML dari nol gampang salah ketik. kubectl bisa membuatkan kerangkanya tanpa mengirim apa pun ke cluster, berkat opsi `--dry-run=client`:

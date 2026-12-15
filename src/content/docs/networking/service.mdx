@@ -9,6 +9,8 @@ import { Aside } from '@astrojs/starlight/components';
 
 Pod datang dan pergi, dan alamat IP-nya berubah tiap kali dibuat ulang. Service memberi satu alamat dan nama yang tetap, lalu membagi lalu lintas ke pod-pod yang cocok dengan selector-nya.
 
+![Service membagi traffic ke pod yang cocok dengan label](../../../assets/diagrams/service-routing.svg)
+
 ## Membuat Service
 
 Service memilih pod lewat label. Kerangkanya bisa dibuat tanpa cluster:

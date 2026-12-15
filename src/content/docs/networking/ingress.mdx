@@ -9,6 +9,8 @@ import { Aside } from '@astrojs/starlight/components';
 
 Membuat satu Service `LoadBalancer` untuk setiap aplikasi itu mahal, karena setiap load balancer di cloud ditagih sendiri. Ingress memakai satu pintu masuk untuk banyak aplikasi HTTP, lalu memilih Service tujuan berdasarkan nama host dan path.
 
+![Ingress menerima traffic dari luar dan meneruskannya ke Service](../../../assets/diagrams/ingress-routing.svg)
+
 ## Ingress dan Ingress controller
 
 Ingress cuma berisi aturan. Yang menjalankannya Ingress controller, yaitu reverse proxy yang berjalan di dalam cluster dan membaca semua objek Ingress. Contohnya ingress-nginx, Traefik, atau controller milik penyedia cloud.
