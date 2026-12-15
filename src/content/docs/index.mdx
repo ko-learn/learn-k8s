@@ -87,9 +87,9 @@ Kalau bingung mau mulai dari mana, ikuti urutan ini. Setiap langkah cuma beberap
 
 ### Mulai
 
-- [Pengenalan Kubernetes](getting-started/introduction/): Masalah yang diselesaikan Kubernetes, cara kerjanya yang deklaratif, istilah dasar yang bakal sering muncul, dan kapan kamu sebenarnya belum butuh Kubernetes.
-- [Persiapan](getting-started/setup/): Memasang kubectl dan kind, membuat cluster Kubernetes lokal di laptop, dan memastikan kubectl berbicara dengan cluster yang benar.
-- [Arsitektur Cluster](getting-started/architecture/): Komponen control plane dan node, perjalanan sebuah manifest dari kubectl sampai container berjalan, dan cara melihat komponen itu di cluster kind.
+- [Pengenalan Kubernetes](getting-started/introduction/)  Masalah yang diselesaikan Kubernetes, cara kerjanya yang deklaratif, istilah dasar yang bakal sering muncul, dan kapan kamu sebenarnya belum butuh Kubernetes.
+- [Persiapan](getting-started/setup/)  Memasang kubectl dan kind, membuat cluster Kubernetes lokal di laptop, dan memastikan kubectl berbicara dengan cluster yang benar.
+- [Arsitektur Cluster](getting-started/architecture/)  Komponen control plane dan node, perjalanan sebuah manifest dari kubectl sampai container berjalan, dan cara melihat komponen itu di cluster kind.
 
 </section>
 
@@ -97,10 +97,10 @@ Kalau bingung mau mulai dari mana, ikuti urutan ini. Setiap langkah cuma beberap
 
 ### Workload
 
-- [Pod](workloads/pod/): Pod sebagai unit terkecil di Kubernetes, isi manifest sebuah pod, siklus hidupnya, dan kenapa kamu jarang membuat pod secara langsung.
-- [Deployment](workloads/deployment/): Deployment dan ReplicaSet, menjaga jumlah replika, rolling update ke versi baru, memantau rollout, dan kembali ke versi sebelumnya.
-- [Label dan Namespace](workloads/label-namespace/): Label dan selector untuk mengelompokkan objek, annotation untuk catatan tambahan, dan namespace untuk membagi cluster jadi ruang-ruang terpisah.
-- [Job dan CronJob](workloads/job-cronjob/): Menjalankan tugas yang punya titik selesai dengan Job, mengatur percobaan ulang, dan menjadwalkan tugas berkala dengan CronJob.
+- [Pod](workloads/pod/)  Pod sebagai unit terkecil di Kubernetes, isi manifest sebuah pod, siklus hidupnya, dan kenapa kamu jarang membuat pod secara langsung.
+- [Deployment](workloads/deployment/)  Deployment dan ReplicaSet, menjaga jumlah replika, rolling update ke versi baru, memantau rollout, dan kembali ke versi sebelumnya.
+- [Label dan Namespace](workloads/label-namespace/)  Label dan selector untuk mengelompokkan objek, annotation untuk catatan tambahan, dan namespace untuk membagi cluster jadi ruang-ruang terpisah.
+- [Job dan CronJob](workloads/job-cronjob/)  Menjalankan tugas yang punya titik selesai dengan Job, mengatur percobaan ulang, dan menjadwalkan tugas berkala dengan CronJob.
 
 </section>
 
@@ -108,8 +108,8 @@ Kalau bingung mau mulai dari mana, ikuti urutan ini. Setiap langkah cuma beberap
 
 ### Jaringan
 
-- [Service](networking/service/): Service sebagai alamat tetap untuk sekumpulan pod, jenis ClusterIP, NodePort, dan LoadBalancer, DNS di dalam cluster, serta cara mengecek pod mana yang jadi tujuan.
-- [Ingress](networking/ingress/): Ingress untuk mengarahkan lalu lintas HTTP dari luar cluster ke beberapa Service berdasarkan host dan path, peran Ingress controller, dan TLS.
+- [Service](networking/service/)  Service sebagai alamat tetap untuk sekumpulan pod, jenis ClusterIP, NodePort, dan LoadBalancer, DNS di dalam cluster, serta cara mengecek pod mana yang jadi tujuan.
+- [Ingress](networking/ingress/)  Ingress untuk mengarahkan lalu lintas HTTP dari luar cluster ke beberapa Service berdasarkan host dan path, peran Ingress controller, dan TLS.
 
 </section>
 
@@ -117,9 +117,9 @@ Kalau bingung mau mulai dari mana, ikuti urutan ini. Setiap langkah cuma beberap
 
 ### Konfigurasi
 
-- [ConfigMap dan Secret](configuration/configmap-secret/): Memisahkan konfigurasi dari image dengan ConfigMap dan Secret, memakainya sebagai environment variable atau file, dan batas keamanan Secret.
-- [Resource dan Probe](configuration/resource-probe/): Requests dan limits untuk CPU dan memori, akibat melewati batas, serta liveness, readiness, dan startup probe untuk memberi tahu Kubernetes kondisi aplikasimu.
-- [Volume](configuration/volume/): Kenapa file di container hilang saat pod dibuat ulang, volume sementara emptyDir, penyimpanan permanen dengan PersistentVolumeClaim, dan StatefulSet untuk aplikasi seperti database.
+- [ConfigMap dan Secret](configuration/configmap-secret/)  Memisahkan konfigurasi dari image dengan ConfigMap dan Secret, memakainya sebagai environment variable atau file, dan batas keamanan Secret.
+- [Resource dan Probe](configuration/resource-probe/)  Requests dan limits untuk CPU dan memori, akibat melewati batas, serta liveness, readiness, dan startup probe untuk memberi tahu Kubernetes kondisi aplikasimu.
+- [Volume](configuration/volume/)  Kenapa file di container hilang saat pod dibuat ulang, volume sementara emptyDir, penyimpanan permanen dengan PersistentVolumeClaim, dan StatefulSet untuk aplikasi seperti database.
 
 </section>
 
@@ -127,10 +127,10 @@ Kalau bingung mau mulai dari mana, ikuti urutan ini. Setiap langkah cuma beberap
 
 ### Operasional
 
-- [Debugging](operations/debugging/): Urutan langkah saat pod bermasalah, arti status yang sering muncul seperti ImagePullBackOff dan CrashLoopBackOff, serta perintah describe, logs, events, dan exec.
-- [Scaling](operations/scaling/): Menambah dan mengurangi replika secara manual, HorizontalPodAutoscaler yang mengatur jumlah pod berdasarkan pemakaian CPU, dan PodDisruptionBudget saat node dirawat.
-- [Kustomize](operations/kustomize/): Mengelola manifest untuk beberapa lingkungan dengan base dan overlay, mengganti image, replika, dan namespace tanpa menyalin YAML, memakai Kustomize bawaan kubectl.
-- [Helm](operations/helm/): Helm sebagai package manager Kubernetes, chart, values, dan release, cara memasang dan memperbarui aplikasi, melihat hasil render sebelum dipasang, dan rollback.
+- [Debugging](operations/debugging/)  Urutan langkah saat pod bermasalah, arti status yang sering muncul seperti ImagePullBackOff dan CrashLoopBackOff, serta perintah describe, logs, events, dan exec.
+- [Scaling](operations/scaling/)  Menambah dan mengurangi replika secara manual, HorizontalPodAutoscaler yang mengatur jumlah pod berdasarkan pemakaian CPU, dan PodDisruptionBudget saat node dirawat.
+- [Kustomize](operations/kustomize/)  Mengelola manifest untuk beberapa lingkungan dengan base dan overlay, mengganti image, replika, dan namespace tanpa menyalin YAML, memakai Kustomize bawaan kubectl.
+- [Helm](operations/helm/)  Helm sebagai package manager Kubernetes, chart, values, dan release, cara memasang dan memperbarui aplikasi, melihat hasil render sebelum dipasang, dan rollback.
 
 </section>
 
@@ -138,8 +138,8 @@ Kalau bingung mau mulai dari mana, ikuti urutan ini. Setiap langkah cuma beberap
 
 ### Keamanan
 
-- [RBAC](security/rbac/): Mengatur siapa boleh melakukan apa di cluster dengan Role, ClusterRole, RoleBinding, dan ServiceAccount, serta cara mengecek izin dengan kubectl auth can-i.
-- [Keamanan Pod](security/pod-security/): Membatasi apa yang bisa dilakukan container lewat securityContext, menerapkan Pod Security Standards per namespace, dan membatasi lalu lintas antar pod dengan NetworkPolicy.
+- [RBAC](security/rbac/)  Mengatur siapa boleh melakukan apa di cluster dengan Role, ClusterRole, RoleBinding, dan ServiceAccount, serta cara mengecek izin dengan kubectl auth can-i.
+- [Keamanan Pod](security/pod-security/)  Membatasi apa yang bisa dilakukan container lewat securityContext, menerapkan Pod Security Standards per namespace, dan membatasi lalu lintas antar pod dengan NetworkPolicy.
 
 </section>
 
