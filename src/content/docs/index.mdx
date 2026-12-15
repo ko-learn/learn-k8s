@@ -36,11 +36,16 @@ import { LinkCard, Steps } from '@astrojs/starlight/components';
 <p class="chap__desc">Kenapa Kubernetes dipakai, menyiapkan cluster lokal dengan kind, dan komponen yang ada di dalam sebuah cluster.</p>
 <p class="chap__meta">3 bab · sekitar 10 menit<em data-progress></em></p>
 
+<details class="chap__more">
+<summary>Lihat 3 bab</summary>
+
 <ol class="chap__list">
 <li><a href="getting-started/introduction/" title="Masalah yang diselesaikan Kubernetes, cara kerjanya yang deklaratif, istilah dasar yang bakal sering muncul, dan kapan kamu sebenarnya belum butuh Kubernetes.">Pengenalan Kubernetes</a><small>3 mnt</small></li>
 <li><a href="getting-started/setup/" title="Memasang kubectl dan kind, membuat cluster Kubernetes lokal di laptop, dan memastikan kubectl berbicara dengan cluster yang benar.">Persiapan</a><small>2 mnt</small></li>
 <li><a href="getting-started/architecture/" title="Komponen control plane dan node, perjalanan sebuah manifest dari kubectl sampai container berjalan, dan cara melihat komponen itu di cluster kind.">Arsitektur Cluster</a><small>3 mnt</small></li>
 </ol>
+
+</details>
 
 </section>
 
@@ -52,12 +57,17 @@ import { LinkCard, Steps } from '@astrojs/starlight/components';
 <p class="chap__desc">Pod, Deployment, label dan namespace, serta Job dan CronJob untuk pekerjaan yang punya akhir.</p>
 <p class="chap__meta">4 bab · sekitar 10 menit<em data-progress></em></p>
 
+<details class="chap__more">
+<summary>Lihat 4 bab</summary>
+
 <ol class="chap__list">
 <li><a href="workloads/pod/" title="Pod sebagai unit terkecil di Kubernetes, isi manifest sebuah pod, siklus hidupnya, dan kenapa kamu jarang membuat pod secara langsung.">Pod</a><small>3 mnt</small></li>
 <li><a href="workloads/deployment/" title="Deployment dan ReplicaSet, menjaga jumlah replika, rolling update ke versi baru, memantau rollout, dan kembali ke versi sebelumnya.">Deployment</a><small>2 mnt</small></li>
 <li><a href="workloads/label-namespace/" title="Label dan selector untuk mengelompokkan objek, annotation untuk catatan tambahan, dan namespace untuk membagi cluster jadi ruang-ruang terpisah.">Label dan Namespace</a><small>2 mnt</small></li>
 <li><a href="workloads/job-cronjob/" title="Menjalankan tugas yang punya titik selesai dengan Job, mengatur percobaan ulang, dan menjadwalkan tugas berkala dengan CronJob.">Job dan CronJob</a><small>2 mnt</small></li>
 </ol>
+
+</details>
 
 </section>
 
@@ -69,10 +79,15 @@ import { LinkCard, Steps } from '@astrojs/starlight/components';
 <p class="chap__desc">Service yang memberi alamat tetap ke sekumpulan pod, dan Ingress yang membuka aplikasi ke luar cluster.</p>
 <p class="chap__meta">2 bab · sekitar 5 menit<em data-progress></em></p>
 
+<details class="chap__more">
+<summary>Lihat 2 bab</summary>
+
 <ol class="chap__list">
 <li><a href="networking/service/" title="Service sebagai alamat tetap untuk sekumpulan pod, jenis ClusterIP, NodePort, dan LoadBalancer, DNS di dalam cluster, serta cara mengecek pod mana yang jadi tujuan.">Service</a><small>2 mnt</small></li>
 <li><a href="networking/ingress/" title="Ingress untuk mengarahkan lalu lintas HTTP dari luar cluster ke beberapa Service berdasarkan host dan path, peran Ingress controller, dan TLS.">Ingress</a><small>2 mnt</small></li>
 </ol>
+
+</details>
 
 </section>
 
@@ -84,11 +99,16 @@ import { LinkCard, Steps } from '@astrojs/starlight/components';
 <p class="chap__desc">ConfigMap dan Secret, batas CPU dan memori, probe kesehatan, dan penyimpanan lewat volume.</p>
 <p class="chap__meta">3 bab · sekitar 5 menit<em data-progress></em></p>
 
+<details class="chap__more">
+<summary>Lihat 3 bab</summary>
+
 <ol class="chap__list">
 <li><a href="configuration/configmap-secret/" title="Memisahkan konfigurasi dari image dengan ConfigMap dan Secret, memakainya sebagai environment variable atau file, dan batas keamanan Secret.">ConfigMap dan Secret</a><small>2 mnt</small></li>
 <li><a href="configuration/resource-probe/" title="Requests dan limits untuk CPU dan memori, akibat melewati batas, serta liveness, readiness, dan startup probe untuk memberi tahu Kubernetes kondisi aplikasimu.">Resource dan Probe</a><small>2 mnt</small></li>
 <li><a href="configuration/volume/" title="Kenapa file di container hilang saat pod dibuat ulang, volume sementara emptyDir, penyimpanan permanen dengan PersistentVolumeClaim, dan StatefulSet untuk aplikasi seperti database.">Volume</a><small>2 mnt</small></li>
 </ol>
+
+</details>
 
 </section>
 
@@ -100,12 +120,17 @@ import { LinkCard, Steps } from '@astrojs/starlight/components';
 <p class="chap__desc">Mencari tahu kenapa pod bermasalah, scaling otomatis, mengelola manifest dengan Kustomize, dan memasang aplikasi dengan Helm.</p>
 <p class="chap__meta">4 bab · sekitar 10 menit<em data-progress></em></p>
 
+<details class="chap__more">
+<summary>Lihat 4 bab</summary>
+
 <ol class="chap__list">
 <li><a href="operations/debugging/" title="Urutan langkah saat pod bermasalah, arti status yang sering muncul seperti ImagePullBackOff dan CrashLoopBackOff, serta perintah describe, logs, events, dan exec.">Debugging</a><small>2 mnt</small></li>
 <li><a href="operations/scaling/" title="Menambah dan mengurangi replika secara manual, HorizontalPodAutoscaler yang mengatur jumlah pod berdasarkan pemakaian CPU, dan PodDisruptionBudget saat node dirawat.">Scaling</a><small>2 mnt</small></li>
 <li><a href="operations/kustomize/" title="Mengelola manifest untuk beberapa lingkungan dengan base dan overlay, mengganti image, replika, dan namespace tanpa menyalin YAML, memakai Kustomize bawaan kubectl.">Kustomize</a><small>2 mnt</small></li>
 <li><a href="operations/helm/" title="Helm sebagai package manager Kubernetes, chart, values, dan release, cara memasang dan memperbarui aplikasi, melihat hasil render sebelum dipasang, dan rollback.">Helm</a><small>2 mnt</small></li>
 </ol>
+
+</details>
 
 </section>
 
@@ -117,10 +142,15 @@ import { LinkCard, Steps } from '@astrojs/starlight/components';
 <p class="chap__desc">RBAC dan service account, membatasi hak container, dan network policy.</p>
 <p class="chap__meta">2 bab · sekitar 5 menit<em data-progress></em></p>
 
+<details class="chap__more">
+<summary>Lihat 2 bab</summary>
+
 <ol class="chap__list">
 <li><a href="security/rbac/" title="Mengatur siapa boleh melakukan apa di cluster dengan Role, ClusterRole, RoleBinding, dan ServiceAccount, serta cara mengecek izin dengan kubectl auth can-i.">RBAC</a><small>2 mnt</small></li>
 <li><a href="security/pod-security/" title="Membatasi apa yang bisa dilakukan container lewat securityContext, menerapkan Pod Security Standards per namespace, dan membatasi lalu lintas antar pod dengan NetworkPolicy.">Keamanan Pod</a><small>2 mnt</small></li>
 </ol>
+
+</details>
 
 </section>
 
@@ -139,7 +169,7 @@ Tiap bab pendek dan berisi contoh yang bisa kamu jalankan sendiri, lengkap denga
 
 </div>
 
-<div class="hero-term"><div class="hero-term__bar"><i></i><i></i><i></i><span>terminal</span></div><pre>$ echo 'ZXhhbXBsZS1zZWNyZXQ=' | base64 -d</pre><pre>example-secret</pre><a class="hero-term__link" href="configuration/configmap-secret/">Dari bab ConfigMap dan Secret</a></div>
+<div class="hero-term"><div class="hero-term__bar"><i></i><i></i><i></i><span>terminal</span></div><pre>{"$ echo 'ZXhhbXBsZS1zZWNyZXQ=' | base64 -d"}</pre><pre>{"example-secret"}</pre><a class="hero-term__link" href="configuration/configmap-secret/">Dari bab ConfigMap dan Secret</a></div>
 
 </div>
 
