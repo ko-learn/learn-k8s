@@ -5,7 +5,8 @@ template: splash
 hero:
   tagline: "Belajar Kubernetes dari nol dalam bahasa Indonesia, memakai cluster lokal di laptopmu sendiri."
   image:
-    html: "<div class=\"hero-term\"><div class=\"hero-term__bar\"><i></i><i></i><i></i><span>terminal</span></div><pre>$ echo 'ZXhhbXBsZS1zZWNyZXQ=' | base64 -d</pre><pre>example-secret</pre><a class=\"hero-term__link\" href=\"configuration/configmap-secret/\">Dari bab ConfigMap dan Secret</a></div>"
+    file: ../../assets/hero.svg
+    alt: ""
   actions:
     - text: Mulai belajar
       link: getting-started/introduction/
@@ -15,7 +16,7 @@ hero:
       variant: minimal
 ---
 
-import { LinkCard, Steps } from '@astrojs/starlight/components';
+import { Icon, LinkCard, Steps } from '@astrojs/starlight/components';
 
 <div class="home-stats">
 	<div><strong>18</strong><span>bab pendek</span></div>
@@ -27,35 +28,58 @@ import { LinkCard, Steps } from '@astrojs/starlight/components';
 
 <div class="topic-grid">
 <a class="topic" href="getting-started/introduction/" data-section="getting-started" data-total="3">
+<span class="topic__icon" style="--i: 0"><Icon name="rocket" size="1.5rem" /></span>
 <strong class="topic__title">Mulai</strong>
 <span class="topic__desc">Kenapa Kubernetes dipakai, menyiapkan cluster lokal dengan kind, dan komponen yang ada di dalam sebuah cluster.</span>
 <span class="topic__meta">3 bab · sekitar 10 menit<em data-progress></em></span>
 </a>
 <a class="topic" href="workloads/pod/" data-section="workloads" data-total="4">
+<span class="topic__icon" style="--i: 1"><Icon name="puzzle" size="1.5rem" /></span>
 <strong class="topic__title">Workload</strong>
 <span class="topic__desc">Pod, Deployment, label dan namespace, serta Job dan CronJob untuk pekerjaan yang punya akhir.</span>
 <span class="topic__meta">4 bab · sekitar 10 menit<em data-progress></em></span>
 </a>
 <a class="topic" href="networking/service/" data-section="networking" data-total="2">
+<span class="topic__icon" style="--i: 2"><Icon name="random" size="1.5rem" /></span>
 <strong class="topic__title">Jaringan</strong>
 <span class="topic__desc">Service yang memberi alamat tetap ke sekumpulan pod, dan Ingress yang membuka aplikasi ke luar cluster.</span>
 <span class="topic__meta">2 bab · sekitar 5 menit<em data-progress></em></span>
 </a>
 <a class="topic" href="configuration/configmap-secret/" data-section="configuration" data-total="3">
+<span class="topic__icon" style="--i: 3"><Icon name="setting" size="1.5rem" /></span>
 <strong class="topic__title">Konfigurasi</strong>
 <span class="topic__desc">ConfigMap dan Secret, batas CPU dan memori, probe kesehatan, dan penyimpanan lewat volume.</span>
 <span class="topic__meta">3 bab · sekitar 5 menit<em data-progress></em></span>
 </a>
 <a class="topic" href="operations/debugging/" data-section="operations" data-total="4">
+<span class="topic__icon" style="--i: 4"><Icon name="laptop" size="1.5rem" /></span>
 <strong class="topic__title">Operasional</strong>
 <span class="topic__desc">Mencari tahu kenapa pod bermasalah, scaling otomatis, mengelola manifest dengan Kustomize, dan memasang aplikasi dengan Helm.</span>
 <span class="topic__meta">4 bab · sekitar 10 menit<em data-progress></em></span>
 </a>
 <a class="topic" href="security/rbac/" data-section="security" data-total="2">
+<span class="topic__icon" style="--i: 5"><Icon name="approve-check" size="1.5rem" /></span>
 <strong class="topic__title">Keamanan</strong>
 <span class="topic__desc">RBAC dan service account, membatasi hak container, dan network policy.</span>
 <span class="topic__meta">2 bab · sekitar 5 menit<em data-progress></em></span>
 </a>
+</div>
+
+<div class="home-sample">
+
+<div class="home-sample__text">
+
+## Seperti ini isi babnya
+
+Tiap bab pendek dan berisi contoh yang bisa kamu jalankan sendiri, lengkap dengan output-nya.
+
+- Contoh yang bisa dijalankan dicek otomatis, jadi output di halaman sama dengan hasil sebenarnya.
+- Banyak bab punya catatan "Kalau dikerjakan AI agent", berisi hal konkret yang perlu kamu periksa.
+
+</div>
+
+<div class="hero-term"><div class="hero-term__bar"><i></i><i></i><i></i><span>terminal</span></div><pre>$ echo 'ZXhhbXBsZS1zZWNyZXQ=' | base64 -d</pre><pre>example-secret</pre><a class="hero-term__link" href="configuration/configmap-secret/">Dari bab ConfigMap dan Secret</a></div>
+
 </div>
 
 <div class="home-split">
@@ -82,20 +106,7 @@ import { LinkCard, Steps } from '@astrojs/starlight/components';
 
 </div>
 
-<div class="home-split">
-
-<section>
-
-## Setelah belajar di sini
-
-- Menjelaskan arsitektur cluster Kubernetes dan peran tiap komponennya.
-- Menjalankan aplikasi dengan Pod, Deployment, Job, dan CronJob.
-- Mengekspos aplikasi lewat Service dan Ingress.
-- Mengelola konfigurasi, scaling, dan akses dengan ConfigMap, Secret, Helm, dan RBAC.
-
-</section>
-
-<section>
+<div class="home-path">
 
 ## Jalur belajar
 
@@ -110,8 +121,6 @@ Kalau bingung mau mulai dari mana, ikuti urutan ini. Setiap langkah cuma beberap
 5. Rawat cluster lewat [Debugging](operations/debugging/), [Scaling](operations/scaling/), dan [RBAC](security/rbac/).
 
 </Steps>
-
-</section>
 
 </div>
 
@@ -185,15 +194,28 @@ Kalau bingung mau mulai dari mana, ikuti urutan ini. Setiap langkah cuma beberap
 
 <section>
 
+## Setelah belajar di sini
+
+- Menjelaskan arsitektur cluster Kubernetes dan peran tiap komponennya.
+- Menjalankan aplikasi dengan Pod, Deployment, Job, dan CronJob.
+- Mengekspos aplikasi lewat Service dan Ingress.
+- Mengelola konfigurasi, scaling, dan akses dengan ConfigMap, Secret, Helm, dan RBAC.
+
+</section>
+
+<section>
+
 ## Cara pakai situs ini
 
 Contoh di situs ini dijalankan di cluster lokal buatan kind, yang dijelaskan di bab Persiapan. Manifest YAML ditulis lengkap, jadi kamu cukup menyimpannya ke file lalu menjalankan `kubectl apply`. Output perintah seperti `kubectl get` bakal sedikit beda di laptopmu: nama pod punya akhiran acak, umur resource dan alamat IP juga beda. Bentuk dan kolomnya tetap sama.
 
 </section>
 
-<section>
+</div>
 
 ## Pertanyaan umum
+
+<div class="home-faq">
 
 <details>
 <summary>Perlu cluster di cloud?</summary>
@@ -215,8 +237,6 @@ Sebaiknya tahu konsep container dan image. Perintah Docker yang dipakai di mater
 Kubernetes bekerja lewat manifest YAML. Setiap manifest di materi ini pendek dan dijelaskan baris demi baris.
 
 </details>
-
-</section>
 
 </div>
 
