@@ -16,7 +16,7 @@ hero:
       variant: minimal
 ---
 
-import { LinkCard, Steps } from '@astrojs/starlight/components';
+import { Icon } from '@astrojs/starlight/components';
 
 <div class="home-stats">
 	<div><strong>18</strong><span>bab pendek</span></div>
@@ -185,96 +185,51 @@ Tiap bab pendek dan berisi contoh yang bisa kamu jalankan sendiri, lengkap denga
 
 </div>
 
-<div class="home-split">
-
-<section>
-
 ## Cocok untuk siapa
 
-- Developer yang aplikasinya dijalankan di Kubernetes dan ingin paham manifest-nya.
-- Kamu yang masih bingung membedakan pod, Deployment, dan Service.
-- Siapa pun yang perlu membaca dan mengubah YAML tanpa menebak.
-
-</section>
-
-<section>
-
-## Sebelum mulai
-
-- Bisa memakai terminal.
-- Docker, kind, dan kubectl terpasang. Langkah pasangnya ada di bagian Mulai.
-- Paham dasar container membantu, tapi bukan syarat.
-
-</section>
-
+<div class="fit">
+<div><Icon name="open-book" /><strong>Cocok untuk</strong><ul><li>Developer yang aplikasinya jalan di Kubernetes</li><li>Yang bingung pod, Deployment, dan Service</li><li>Yang perlu membaca dan mengubah YAML</li></ul></div>
+<div><Icon name="setting" /><strong>Perlu disiapkan</strong><ul><li>Terminal</li><li>Docker, kind, dan kubectl</li><li>Konsep container membantu</li></ul></div>
+<div><Icon name="approve-check" /><strong>Setelah selesai</strong><ul><li>Paham arsitektur cluster</li><li>Menjalankan dan mengekspos aplikasi</li><li>Mengelola konfigurasi dan akses</li></ul></div>
 </div>
-
-<div class="home-path">
 
 ## Jalur belajar
 
-Kalau bingung mau mulai dari mana, ikuti urutan ini. Setiap langkah cuma beberapa bab, jadi bisa dicicil.
+<ol class="path">
+<li><strong>Mulai</strong><span><a href="getting-started/introduction/">Pengenalan</a><a href="getting-started/setup/">Persiapan</a></span></li>
+<li><strong>Mulai</strong><span><a href="getting-started/architecture/">Arsitektur</a><a href="workloads/pod/">Pod</a><a href="workloads/deployment/">Deployment</a></span></li>
+<li><strong>Jaringan</strong><span><a href="networking/service/">Service</a><a href="networking/ingress/">Ingress</a></span></li>
+<li><strong>Konfigurasi</strong><span><a href="configuration/configmap-secret/">ConfigMap dan Secret</a><a href="configuration/resource-probe/">Resource dan Probe</a></span></li>
+<li><strong>Operasional</strong><span><a href="operations/debugging/">Debugging</a><a href="operations/scaling/">Scaling</a><a href="security/rbac/">RBAC</a></span></li>
+</ol>
 
-<Steps>
+## Cara belajar di sini
 
-1. Mulai dari [Pengenalan](getting-started/introduction/), lalu siapkan cluster lokal di [Persiapan](getting-started/setup/).
-2. Pahami [Arsitektur](getting-started/architecture/), lalu jalankan [Pod](workloads/pod/) dan [Deployment](workloads/deployment/).
-3. Buka akses lewat [Service](networking/service/) dan [Ingress](networking/ingress/).
-4. Pisahkan konfigurasi dengan [ConfigMap dan Secret](configuration/configmap-secret/) dan pasang [Resource dan Probe](configuration/resource-probe/).
-5. Rawat cluster lewat [Debugging](operations/debugging/), [Scaling](operations/scaling/), dan [RBAC](security/rbac/).
-
-</Steps>
-
-</div>
-
-<div class="home-split">
-
-<section>
-
-## Setelah belajar di sini
-
-- Menjelaskan arsitektur cluster Kubernetes dan peran tiap komponennya.
-- Menjalankan aplikasi dengan Pod, Deployment, Job, dan CronJob.
-- Mengekspos aplikasi lewat Service dan Ingress.
-- Mengelola konfigurasi, scaling, dan akses dengan ConfigMap, Secret, Helm, dan RBAC.
-
-</section>
-
-<section>
-
-## Cara pakai situs ini
-
-Contoh di situs ini dijalankan di cluster lokal buatan kind, yang dijelaskan di bab Persiapan. Manifest YAML ditulis lengkap, jadi kamu cukup menyimpannya ke file lalu menjalankan `kubectl apply`. Output perintah seperti `kubectl get` bakal sedikit beda di laptopmu: nama pod punya akhiran acak, umur resource dan alamat IP juga beda. Bentuk dan kolomnya tetap sama.
-
-</section>
-
+<div class="how">
+<div><Icon name="document" /><strong>Bab pendek</strong><span>Rata-rata 3 menit per bab</span></div>
+<div><Icon name="laptop" /><strong>Bisa dicoba</strong><span>Contoh jalan di komputermu</span></div>
+<div><Icon name="approve-check" /><strong>Output dicek</strong><span>Cocokkan hasil baris demi baris</span></div>
+<div><Icon name="star" /><strong>Progres tersimpan</strong><span>Centang bab di browsermu</span></div>
 </div>
 
 ## Pertanyaan umum
 
-<div class="home-faq">
-
+<div class="faq">
 <details>
 <summary>Perlu cluster di cloud?</summary>
-
-Nggak. Bab Persiapan memakai cluster lokal, jadi semua latihan bisa dijalankan di laptopmu.
-
+<p>Belum perlu. Latihan memakai cluster lokal.</p>
 </details>
-
 <details>
 <summary>Harus paham Docker dulu?</summary>
-
-Sebaiknya tahu konsep container dan image. Perintah Docker yang dipakai di materi ini dijelaskan sambil jalan.
-
+<p>Sebaiknya tahu konsep container dan image.</p>
 </details>
-
 <details>
 <summary>Kenapa banyak YAML?</summary>
-
-Kubernetes bekerja lewat manifest YAML. Setiap manifest di materi ini pendek dan dijelaskan baris demi baris.
-
+<p>Kubernetes bekerja lewat manifest YAML. Tiap manifest pendek dan dijelaskan.</p>
 </details>
-
 </div>
 
-<LinkCard title="Bab 1: Pengenalan Kubernetes" href="getting-started/introduction/" description="Masalah yang diselesaikan Kubernetes, kapan kamu butuh, dan kapan sebenarnya belum perlu." />
+<div class="cta">
+<div><strong>Mulai dari bab 1</strong><span>Pengenalan Kubernetes</span></div>
+<a href="getting-started/introduction/">Buka bab</a>
+</div>
