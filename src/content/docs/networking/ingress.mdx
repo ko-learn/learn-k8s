@@ -9,7 +9,10 @@ import { Aside } from '@astrojs/starlight/components';
 
 Membuat satu Service `LoadBalancer` untuk setiap aplikasi itu mahal, karena setiap load balancer di cloud ditagih sendiri. Ingress memakai satu pintu masuk untuk banyak aplikasi HTTP, lalu memilih Service tujuan berdasarkan nama host dan path.
 
-![Ingress menerima traffic dari luar dan meneruskannya ke Service](../../../assets/diagrams/ingress-routing.svg)
+
+![Alur Ingress ke Service dan pod](../../../assets/diagrams/ingress-flow.svg)
+
+Gambar: [Kubernetes Authors](https://github.com/kubernetes/website), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
 ## Ingress dan Ingress controller
 

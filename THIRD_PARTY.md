@@ -16,3 +16,5 @@ THE SOFTWARE IS PROVIDED “AS IS”, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR I
 
 ## Diagrams from open-source documentation
 - content/en/docs/tutorials/kubernetes-basics/public/images/module_04_labels.svg by Kubernetes Authors, CC BY 4.0, https://github.com/kubernetes/website. Used unmodified in the chapter networking/service.
+- content/en/docs/images/ingress.svg by Kubernetes Authors, CC BY 4.0, https://github.com/kubernetes/website. Used unmodified in the chapter networking/ingress.
+- content/en/docs/tutorials/kubernetes-basics/public/images/module_06_rollingupdates2.svg by Kubernetes Authors, CC BY 4.0, https://github.com/kubernetes/website. Used unmodified in the chapter workloads/deployment.
