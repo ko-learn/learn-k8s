@@ -17,38 +17,38 @@ File yang ditulis container ke dalam filesystem-nya sendiri hilang saat containe
 apiVersion: v1
 kind: Pod
 metadata:
-  name: pencatat
+  name: logger
 spec:
   containers:
-    - name: penulis
+    - name: writer
       image: busybox:1.37
       command: ['sh', '-c', 'while true; do date >> /data/log.txt; sleep 5; done']
       volumeMounts:
-        - name: bersama
+        - name: shared
           mountPath: /data
-    - name: pembaca
+    - name: reader
       image: busybox:1.37
       command: ['sh', '-c', 'tail -f /data/log.txt']
       volumeMounts:
-        - name: bersama
+        - name: shared
           mountPath: /data
   volumes:
-    - name: bersama
+    - name: shared
       emptyDir: {}
 ```
 
 ```bash title="Terminal"
 kubectl apply -f pod-emptydir.yaml
-kubectl logs pencatat -c pembaca --tail=2
+kubectl logs logger -c reader --tail=2
 ```
 
 ```text
-pod/pencatat created
+pod/logger created
 Mon Dec 14 02:41:05 UTC 2026
 Mon Dec 14 02:41:10 UTC 2026
 ```
 
-Container `pembaca` melihat file yang ditulis `penulis` karena keduanya me-mount volume yang sama.
+Container `reader` melihat file yang ditulis `writer` karena keduanya me-mount volume yang sama.
 
 ## PersistentVolumeClaim
 
@@ -58,7 +58,7 @@ Untuk data yang harus bertahan walaupun pod dihapus, pod meminta penyimpanan lew
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
-  name: data-toko
+  name: data-shop
 spec:
   accessModes:
     - ReadWriteOnce
@@ -75,9 +75,9 @@ kubectl get pvc
 ```
 
 ```text
-persistentvolumeclaim/data-toko created
+persistentvolumeclaim/data-shop created
 NAME        STATUS    VOLUME   CAPACITY   ACCESS MODES   STORAGECLASS   AGE
-data-toko   Pending                                      standard       4s
+data-shop   Pending                                      standard       4s
 ```
 
 Status `Pending` di kind itu wajar: StorageClass `standard` baru membuat volume saat ada pod yang memakai PVC itu. Pod memakainya lewat `volumes`:
@@ -86,7 +86,7 @@ Status `Pending` di kind itu wajar: StorageClass `standard` baru membuat volume 
 volumes:
   - name: data
     persistentVolumeClaim:
-      claimName: data-toko
+      claimName: data-shop
 ```
 
 | Mode akses | Artinya |

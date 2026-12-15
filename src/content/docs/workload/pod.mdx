@@ -23,9 +23,9 @@ Aturan praktisnya: kalau dua proses bisa di-scale secara terpisah, misalnya apli
 apiVersion: v1
 kind: Pod
 metadata:
-  name: halo
+  name: demo
   labels:
-    app: halo
+    app: demo
 spec:
   containers:
     - name: web
@@ -48,9 +48,9 @@ kubectl get pods -o wide
 ```
 
 ```text
-pod/halo created
+pod/demo created
 NAME   READY   STATUS    RESTARTS   AGE   IP           NODE                    NOMINATED NODE   READINESS GATES
-halo   1/1     Running   0          12s   10.244.0.5   belajar-control-plane   <none>           <none>
+demo   1/1     Running   0          12s   10.244.0.5   sandbox-control-plane   <none>           <none>
 ```
 
 Kolom `READY` berbentuk "container siap / jumlah container". Alamat `10.244.0.5` hanya bisa dijangkau dari dalam cluster.
@@ -73,13 +73,13 @@ Kolom `STATUS` di `kubectl get pods` sering menampilkan alasan yang lebih spesif
 Untuk melihat dari dalam, kamu bisa meneruskan port pod ke laptopmu, atau menjalankan perintah di dalam container-nya:
 
 ```bash title="Terminal"
-kubectl port-forward pod/halo 8080:80
+kubectl port-forward pod/demo 8080:80
 ```
 
 Selama perintah itu berjalan, `http://localhost:8080` di laptopmu diteruskan ke port 80 milik pod. Di terminal lain:
 
 ```bash title="Terminal"
-kubectl exec halo -- nginx -v
+kubectl exec demo -- nginx -v
 ```
 
 ```text
@@ -91,7 +91,7 @@ nginx version: nginx/1.27.5
 Pod yang kamu buat langsung nggak punya pengasuh. Kalau node tempatnya berjalan mati, atau pod-nya kamu hapus, pod itu hilang dan nggak dibuat ulang. Karena itu, aplikasi sungguhan hampir selalu dijalankan lewat pengelola pod seperti Deployment, yang dibahas di bab [Deployment](../deployment/).
 
 ```bash title="Terminal"
-kubectl delete pod halo
+kubectl delete pod demo
 ```
 
 <Aside>

@@ -64,12 +64,12 @@ kubectl get pods -n kube-system
 NAME                                            READY   STATUS    RESTARTS   AGE
 coredns-66bc5c9577-4kq7m                        1/1     Running   0          6m
 coredns-66bc5c9577-x9d2p                        1/1     Running   0          6m
-etcd-belajar-control-plane                      1/1     Running   0          6m
+etcd-sandbox-control-plane                      1/1     Running   0          6m
 kindnet-8vwlt                                   1/1     Running   0          6m
-kube-apiserver-belajar-control-plane            1/1     Running   0          6m
-kube-controller-manager-belajar-control-plane   1/1     Running   0          6m
+kube-apiserver-sandbox-control-plane            1/1     Running   0          6m
+kube-controller-manager-sandbox-control-plane   1/1     Running   0          6m
 kube-proxy-q7r2n                                1/1     Running   0          6m
-kube-scheduler-belajar-control-plane            1/1     Running   0          6m
+kube-scheduler-sandbox-control-plane            1/1     Running   0          6m
 ```
 
 CoreDNS di daftar itu menyediakan DNS di dalam cluster, supaya pod bisa saling memanggil dengan nama.

@@ -13,11 +13,11 @@ RBAC membatasi siapa yang boleh mengubah cluster. Bab ini membahas sisi lainnya:
 
 Secara bawaan, banyak image menjalankan program sebagai root. `securityContext` mengubah itu dan mencabut hak yang nggak dibutuhkan:
 
-```yaml title="pod-aman.yaml"
+```yaml title="secure-pod.yaml"
 apiVersion: v1
 kind: Pod
 metadata:
-  name: toko-api
+  name: shop-api
 spec:
   securityContext:
     runAsNonRoot: true
@@ -61,13 +61,13 @@ Kubernetes menyediakan tiga tingkat aturan bawaan yang bisa diterapkan per names
 | `restricted` | Mewajibkan semua pengaturan di tabel sebelumnya |
 
 ```bash title="Terminal"
-kubectl label namespace toko pod-security.kubernetes.io/enforce=restricted
-kubectl run coba --image=nginx:1.27 -n toko
+kubectl label namespace shop pod-security.kubernetes.io/enforce=restricted
+kubectl run trial --image=nginx:1.27 -n shop
 ```
 
 ```text
-namespace/toko labeled
-Error from server (Forbidden): pods "coba" is forbidden: violates PodSecurity "restricted:latest": allowPrivilegeEscalation != false (container "coba" must set securityContext.allowPrivilegeEscalation=false), unrestricted capabilities (container "coba" must set securityContext.capabilities.drop=["ALL"]), runAsNonRoot != true (pod or container "coba" must set securityContext.runAsNonRoot=true), seccompProfile (pod or container "coba" must set securityContext.seccompProfile.type to "RuntimeDefault" or "Localhost")
+namespace/shop labeled
+Error from server (Forbidden): pods "trial" is forbidden: violates PodSecurity "restricted:latest": allowPrivilegeEscalation != false (container "trial" must set securityContext.allowPrivilegeEscalation=false), unrestricted capabilities (container "trial" must set securityContext.capabilities.drop=["ALL"]), runAsNonRoot != true (pod or container "trial" must set securityContext.runAsNonRoot=true), seccompProfile (pod or container "trial" must set securityContext.seccompProfile.type to "RuntimeDefault" or "Localhost")
 ```
 
 Ganti `enforce` dengan `warn` untuk mencoba dulu: pod tetap dibuat, tapi kamu mendapat peringatan.
@@ -80,8 +80,8 @@ Secara bawaan, semua pod bisa menghubungi semua pod lain. NetworkPolicy membatas
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
-  name: tolak-semua
-  namespace: toko
+  name: deny-all
+  namespace: shop
 spec:
   podSelector: {}
   policyTypes: ['Ingress']
@@ -89,22 +89,22 @@ spec:
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
-  name: api-ke-db
-  namespace: toko
+  name: api-to-db
+  namespace: shop
 spec:
   podSelector:
     matchLabels:
-      app: toko-db
+      app: shop-db
   ingress:
     - from:
         - podSelector:
             matchLabels:
-              app: toko-api
+              app: shop-api
       ports:
         - port: 5432
 ```
 
-Policy pertama memilih semua pod (`podSelector: {}`) tanpa aturan izin, jadi semua lalu lintas masuk ditolak. Policy kedua membuka port 5432 di pod database, cuma dari pod `toko-api`.
+Policy pertama memilih semua pod (`podSelector: {}`) tanpa aturan izin, jadi semua lalu lintas masuk ditolak. Policy kedua membuka port 5432 di pod database, cuma dari pod `shop-api`.
 
 <Aside type="caution">
 NetworkPolicy cuma berjalan kalau plugin jaringan cluster mendukungnya, misalnya Calico atau Cilium. kindnet bawaan kind belum lama mendukungnya, sementara beberapa plugin lain mengabaikannya diam-diam. Selalu uji dengan mencoba koneksi yang seharusnya ditolak.

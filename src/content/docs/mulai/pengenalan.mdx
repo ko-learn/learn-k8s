@@ -24,20 +24,20 @@ Mengurus semua itu dengan skrip buatan sendiri cepat jadi rumit. Kubernetes meng
 
 Cara kerja Kubernetes berbeda dengan menjalankan perintah satu per satu. Kamu menulis kondisi yang kamu inginkan, misalnya "aplikasi toko versi 1.4 harus berjalan tiga salinan", dalam bentuk file YAML yang disebut manifest. Kubernetes lalu terus-menerus membandingkan kondisi nyata dengan keinginan itu dan memperbaiki selisihnya.
 
-```yaml title="contoh-keinginan.yaml"
+```yaml title="desired-state.yaml"
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: toko-web
+  name: shop-web
 spec:
   replicas: 3
   selector:
     matchLabels:
-      app: toko-web
+      app: shop-web
   template:
     metadata:
       labels:
-        app: toko-web
+        app: shop-web
     spec:
       containers:
         - name: web

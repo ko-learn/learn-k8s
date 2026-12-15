@@ -15,15 +15,15 @@ Kubernetes perlu tahu dua hal tentang aplikasimu: berapa banyak sumber daya yang
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: toko-api
+  name: shop-api
 spec:
   selector:
     matchLabels:
-      app: toko-api
+      app: shop-api
   template:
     metadata:
       labels:
-        app: toko-api
+        app: shop-api
     spec:
       containers:
         - name: api
@@ -46,7 +46,7 @@ Satuan CPU `100m` berarti 100 milicore, sepersepuluh core. Memori ditulis dalam 
 CPU dan memori diperlakukan berbeda. Container yang mencoba memakai CPU melebihi limit cuma diperlambat. Container yang memakai memori melebihi limit langsung dimatikan:
 
 ```bash title="Terminal"
-kubectl get pod toko-api-6b8f9c7d4-qm2lx -o jsonpath='{.status.containerStatuses[0].lastState.terminated.reason}'
+kubectl get pod shop-api-6b8f9c7d4-qm2lx -o jsonpath='{.status.containerStatuses[0].lastState.terminated.reason}'
 ```
 
 ```text
@@ -70,18 +70,18 @@ Probe dijalankan kubelet secara berkala untuk mengecek container:
 ```yaml title="probe.yaml"
 readinessProbe:
   httpGet:
-    path: /siap
+    path: /ready
     port: 8080
   periodSeconds: 5
 livenessProbe:
   httpGet:
-    path: /hidup
+    path: /alive
     port: 8080
   periodSeconds: 10
   failureThreshold: 3
 startupProbe:
   httpGet:
-    path: /hidup
+    path: /alive
     port: 8080
   failureThreshold: 30
   periodSeconds: 2

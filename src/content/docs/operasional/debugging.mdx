@@ -17,9 +17,9 @@ kubectl get pods
 
 ```text
 NAME                        READY   STATUS             RESTARTS      AGE
-toko-api-5d9c8b7f6-2xk4p    0/1     CrashLoopBackOff   5 (40s ago)   4m
-toko-web-7c9d8b6f5d-8kzq2   0/1     ImagePullBackOff   0             4m
-toko-db-0                   0/1     Pending            0             4m
+shop-api-5d9c8b7f6-2xk4p    0/1     CrashLoopBackOff   5 (40s ago)   4m
+shop-web-7c9d8b6f5d-8kzq2   0/1     ImagePullBackOff   0             4m
+shop-db-0                   0/1     Pending            0             4m
 ```
 
 Kolom `STATUS` biasanya sudah menunjukkan arah:
@@ -37,7 +37,7 @@ Kolom `STATUS` biasanya sudah menunjukkan arah:
 `kubectl describe` menampilkan detail pod, dan bagian paling bergunanya ada di paling bawah: `Events`.
 
 ```bash title="Terminal"
-kubectl describe pod toko-web-7c9d8b6f5d-8kzq2
+kubectl describe pod shop-web-7c9d8b6f5d-8kzq2
 ```
 
 ```text
@@ -45,7 +45,7 @@ kubectl describe pod toko-web-7c9d8b6f5d-8kzq2
 Events:
   Type     Reason     Age                From               Message
   ----     ------     ----               ----               -------
-  Normal   Scheduled  4m                 default-scheduler  Successfully assigned default/toko-web-7c9d8b6f5d-8kzq2 to belajar-control-plane
+  Normal   Scheduled  4m                 default-scheduler  Successfully assigned default/shop-web-7c9d8b6f5d-8kzq2 to sandbox-control-plane
   Normal   Pulling    2m (x4 over 4m)    kubelet            Pulling image "nginx:1.72"
   Warning  Failed     2m (x4 over 4m)    kubelet            Failed to pull image "nginx:1.72": not found
 ```
@@ -59,7 +59,7 @@ kubectl get events --sort-by=.lastTimestamp
 ## 3. Log container
 
 ```bash title="Terminal"
-kubectl logs toko-api-5d9c8b7f6-2xk4p --previous
+kubectl logs shop-api-5d9c8b7f6-2xk4p --previous
 ```
 
 ```text
@@ -73,13 +73,13 @@ Untuk pod yang terus crash, log container saat ini sering masih kosong. Opsi `--
 Kalau log nggak cukup, jalankan perintah langsung di container:
 
 ```bash title="Terminal"
-kubectl exec -it toko-api-5d9c8b7f6-2xk4p -- sh
+kubectl exec -it shop-api-5d9c8b7f6-2xk4p -- sh
 ```
 
 Banyak image produksi nggak punya shell sama sekali. Untuk kasus itu, `kubectl debug` menempelkan container sementara berisi alat-alat ke pod yang sedang berjalan:
 
 ```bash title="Terminal"
-kubectl debug -it toko-api-5d9c8b7f6-2xk4p --image=busybox:1.37 --target=api
+kubectl debug -it shop-api-5d9c8b7f6-2xk4p --image=busybox:1.37 --target=api
 ```
 
 ## 5. Cek dari sisi jaringan

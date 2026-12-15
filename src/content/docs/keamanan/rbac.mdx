@@ -19,14 +19,14 @@ Role berlaku di satu namespace. ClusterRole berlaku di seluruh cluster, atau bis
 
 ## Role
 
-Role berikut cuma mengizinkan membaca pod dan log-nya di namespace `toko`:
+Role berikut cuma mengizinkan membaca pod dan log-nya di namespace `shop`:
 
-```yaml title="role-pembaca.yaml"
+```yaml title="reader-role.yaml"
 apiVersion: rbac.authorization.k8s.io/v1
 kind: Role
 metadata:
-  name: pembaca-pod
-  namespace: toko
+  name: pod-reader
+  namespace: shop
 rules:
   - apiGroups: ['']
     resources: ['pods', 'pods/log']
@@ -40,47 +40,47 @@ rules:
 Program yang berjalan di pod memakai ServiceAccount untuk berbicara dengan API server. Buat ServiceAccount, lalu ikat ke Role:
 
 ```bash
-kubectl create serviceaccount pemantau -n toko --dry-run=client -o yaml
+kubectl create serviceaccount monitor -n shop --dry-run=client -o yaml
 ```
 
 ```text
 apiVersion: v1
 kind: ServiceAccount
 metadata:
-  name: pemantau
-  namespace: toko
+  name: monitor
+  namespace: shop
 ```
 
 ```bash
-kubectl create rolebinding pemantau-baca-pod --role=pembaca-pod --serviceaccount=toko:pemantau -n toko --dry-run=client -o yaml
+kubectl create rolebinding monitor-read-pods --role=pod-reader --serviceaccount=shop:monitor -n shop --dry-run=client -o yaml
 ```
 
 ```text
 apiVersion: rbac.authorization.k8s.io/v1
 kind: RoleBinding
 metadata:
-  name: pemantau-baca-pod
-  namespace: toko
+  name: monitor-read-pods
+  namespace: shop
 roleRef:
   apiGroup: rbac.authorization.k8s.io
   kind: Role
-  name: pembaca-pod
+  name: pod-reader
 subjects:
 - kind: ServiceAccount
-  name: pemantau
-  namespace: toko
+  name: monitor
+  namespace: shop
 ```
 
-Pod memakai ServiceAccount ini lewat `spec.serviceAccountName: pemantau`. Pod yang nggak menyebutnya memakai ServiceAccount `default` di namespace-nya.
+Pod memakai ServiceAccount ini lewat `spec.serviceAccountName: monitor`. Pod yang nggak menyebutnya memakai ServiceAccount `default` di namespace-nya.
 
 ## Mengecek izin
 
 `kubectl auth can-i` menjawab apakah sebuah subjek boleh melakukan sesuatu:
 
 ```bash title="Terminal"
-kubectl auth can-i list pods -n toko --as=system:serviceaccount:toko:pemantau
-kubectl auth can-i delete pods -n toko --as=system:serviceaccount:toko:pemantau
-kubectl auth can-i --list -n toko --as=system:serviceaccount:toko:pemantau
+kubectl auth can-i list pods -n shop --as=system:serviceaccount:shop:monitor
+kubectl auth can-i delete pods -n shop --as=system:serviceaccount:shop:monitor
+kubectl auth can-i --list -n shop --as=system:serviceaccount:shop:monitor
 ```
 
 ```text

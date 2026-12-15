@@ -20,30 +20,30 @@ Cluster baru belum punya controller. Kalau kamu membuat Ingress tanpa controller
 Kerangka Ingress bisa dibuat dari command line:
 
 ```bash
-kubectl create ingress toko --class=nginx --rule='toko.local/*=toko-web:80' --rule='toko.local/api*=toko-api:80' --dry-run=client -o yaml
+kubectl create ingress shop --class=nginx --rule='shop.local/*=shop-web:80' --rule='shop.local/api*=shop-api:80' --dry-run=client -o yaml
 ```
 
 ```text
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
-  name: toko
+  name: shop
 spec:
   ingressClassName: nginx
   rules:
-  - host: toko.local
+  - host: shop.local
     http:
       paths:
       - backend:
           service:
-            name: toko-web
+            name: shop-web
             port:
               number: 80
         path: /
         pathType: Prefix
       - backend:
           service:
-            name: toko-api
+            name: shop-api
             port:
               number: 80
         path: /api
@@ -52,53 +52,53 @@ status:
   loadBalancer: {}
 ```
 
-Tanda `*` di akhir path berarti `pathType: Prefix`: semua path yang diawali `/api` diarahkan ke `toko-api`. Tanpa `*`, path harus sama persis (`Exact`). Versi yang dirapikan:
+Tanda `*` di akhir path berarti `pathType: Prefix`: semua path yang diawali `/api` diarahkan ke `shop-api`. Tanpa `*`, path harus sama persis (`Exact`). Versi yang dirapikan:
 
 ```yaml title="ingress.yaml"
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
-  name: toko
+  name: shop
 spec:
   ingressClassName: nginx
   rules:
-    - host: toko.local
+    - host: shop.local
       http:
         paths:
           - path: /api
             pathType: Prefix
             backend:
               service:
-                name: toko-api
+                name: shop-api
                 port:
                   number: 80
           - path: /
             pathType: Prefix
             backend:
               service:
-                name: toko-web
+                name: shop-web
                 port:
                   number: 80
 ```
 
-Kalau beberapa path cocok, path yang paling panjang yang dipakai. Jadi `/api/produk` masuk ke `toko-api`, dan `/keranjang` masuk ke `toko-web`.
+Kalau beberapa path cocok, path yang paling panjang yang dipakai. Jadi `/api/products` masuk ke `shop-api`, dan `/keranjang` masuk ke `shop-web`.
 
 ## Mencoba dari laptop
 
 ```bash title="Terminal"
 kubectl apply -f ingress.yaml
 kubectl get ingress
-curl -H 'Host: toko.local' http://localhost/api/produk
+curl -H 'Host: shop.local' http://localhost/api/products
 ```
 
 ```text
-ingress.networking.k8s.io/toko created
+ingress.networking.k8s.io/shop created
 NAME   CLASS   HOSTS        ADDRESS     PORTS   AGE
-toko   nginx   toko.local   localhost   80      15s
-{"produk":[]}
+shop   nginx   shop.local   localhost   80      15s
+{"products":[]}
 ```
 
-Header `Host` menggantikan DNS. Cara lain, tambahkan baris `127.0.0.1 toko.local` ke file hosts laptopmu. Kalau responsnya 404 dari nginx, biasanya host atau path di permintaanmu belum cocok dengan aturan mana pun, jadi cek ulang ejaan hostnya dulu sebelum mencurigai hal lain.
+Header `Host` menggantikan DNS. Cara lain, tambahkan baris `127.0.0.1 shop.local` ke file hosts laptopmu. Kalau responsnya 404 dari nginx, biasanya host atau path di permintaanmu belum cocok dengan aturan mana pun, jadi cek ulang ejaan hostnya dulu sebelum mencurigai hal lain.
 
 ## TLS
 
@@ -108,8 +108,8 @@ Untuk HTTPS, simpan sertifikat dan kunci dalam Secret bertipe `kubernetes.io/tls
 spec:
   tls:
     - hosts:
-        - toko.example
-      secretName: toko-tls
+        - shop.example
+      secretName: shop-tls
 ```
 
 Controller lalu melayani HTTPS untuk host itu. Di cluster sungguhan, sertifikatnya biasanya dibuat dan diperpanjang otomatis oleh cert-manager.

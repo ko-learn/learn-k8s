@@ -37,7 +37,7 @@ Angka versimu boleh beda. Usahakan versi kubectl nggak terpaut lebih dari satu v
 ## Membuat cluster
 
 ```bash title="Terminal"
-kind create cluster --name belajar
+kind create cluster --name sandbox
 ```
 
 Perintah ini mengunduh image node Kubernetes (cukup sekali), menyalakannya sebagai container, lalu menulis alamat cluster ke file konfigurasi kubectl. Setelah selesai, cek node-nya:
@@ -48,7 +48,7 @@ kubectl get nodes
 
 ```text
 NAME                    STATUS   ROLES           AGE   VERSION
-belajar-control-plane   Ready    control-plane   48s   v1.34.0
+sandbox-control-plane   Ready    control-plane   48s   v1.34.0
 ```
 
 Satu node dengan status `Ready` berarti cluster-mu siap. Cluster dari kind cuma punya satu node, yang sekaligus menjalankan komponen pengelola cluster dan aplikasimu. Untuk belajar, itu sudah cukup.
@@ -63,14 +63,14 @@ kubectl config get-contexts
 
 ```text
 CURRENT   NAME           CLUSTER        AUTHINFO       NAMESPACE
-*         kind-belajar   kind-belajar   kind-belajar
-          staging-toko   staging-toko   deo@toko
+*         kind-sandbox   kind-sandbox   kind-sandbox
+          staging-shop   staging-shop   deo@shop
 ```
 
 Tanda `*` menunjukkan context aktif. kind menamai context-nya `kind-` diikuti nama cluster. Untuk berpindah context:
 
 ```bash title="Terminal"
-kubectl config use-context kind-belajar
+kubectl config use-context kind-sandbox
 ```
 
 <Aside type="danger">
@@ -78,7 +78,7 @@ Biasakan mengecek context aktif dengan `kubectl config current-context` sebelum 
 </Aside>
 
 <Aside type="tip" title="Kalau dikerjakan AI agent">
-Sebelum membiarkan agent menjalankan `kubectl`, jalankan `kubectl config current-context` dan pastikan hasilnya `kind-belajar` atau cluster latihan lain. Kalau laptopmu juga menyimpan context cluster kantor, pertimbangkan memberi agent file konfigurasi terpisah lewat variabel `KUBECONFIG` yang cuma berisi cluster latihan.
+Sebelum membiarkan agent menjalankan `kubectl`, jalankan `kubectl config current-context` dan pastikan hasilnya `kind-sandbox` atau cluster latihan lain. Kalau laptopmu juga menyimpan context cluster kantor, pertimbangkan memberi agent file konfigurasi terpisah lewat variabel `KUBECONFIG` yang cuma berisi cluster latihan.
 </Aside>
 
 ## Menghapus dan membuat ulang
@@ -86,8 +86,8 @@ Sebelum membiarkan agent menjalankan `kubectl`, jalankan `kubectl config current
 Kalau cluster-mu berantakan setelah bereksperimen, hapus dan buat lagi dari nol:
 
 ```bash title="Terminal"
-kind delete cluster --name belajar
-kind create cluster --name belajar
+kind delete cluster --name sandbox
+kind create cluster --name sandbox
 ```
 
 ## Ringkasan
