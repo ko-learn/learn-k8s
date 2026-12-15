@@ -13,7 +13,7 @@ hero:
       variant: minimal
 ---
 
-import { Card, CardGrid, LinkCard } from '@astrojs/starlight/components';
+import { Card, CardGrid, LinkCard, Steps } from '@astrojs/starlight/components';
 
 ## Isi materi
 
@@ -38,8 +38,90 @@ import { Card, CardGrid, LinkCard } from '@astrojs/starlight/components';
 	</Card>
 </CardGrid>
 
+## Setelah belajar di sini
+
+- Menjelaskan arsitektur cluster Kubernetes dan peran tiap komponennya.
+- Menjalankan aplikasi dengan Pod, Deployment, Job, dan CronJob.
+- Mengekspos aplikasi lewat Service dan Ingress.
+- Mengelola konfigurasi, scaling, dan akses dengan ConfigMap, Secret, Helm, dan RBAC.
+
+## Jalur belajar
+
+Kalau bingung mau mulai dari mana, ikuti urutan ini. Setiap langkah cuma beberapa bab, jadi bisa dicicil.
+
+<Steps>
+
+1. Mulai dari [Pengenalan](getting-started/introduction/), lalu siapkan cluster lokal di [Persiapan](getting-started/setup/).
+2. Pahami [Arsitektur](getting-started/architecture/), lalu jalankan [Pod](workloads/pod/) dan [Deployment](workloads/deployment/).
+3. Buka akses lewat [Service](networking/service/) dan [Ingress](networking/ingress/).
+4. Pisahkan konfigurasi dengan [ConfigMap dan Secret](configuration/configmap-secret/) dan pasang [Resource dan Probe](configuration/resource-probe/).
+5. Rawat cluster lewat [Debugging](operations/debugging/), [Scaling](operations/scaling/), dan [RBAC](security/rbac/).
+
+</Steps>
+
+## Semua bab
+
+### Mulai
+
+- [Pengenalan Kubernetes](getting-started/introduction/): Masalah yang diselesaikan Kubernetes, cara kerjanya yang deklaratif, istilah dasar yang bakal sering muncul, dan kapan kamu sebenarnya belum butuh Kubernetes.
+- [Persiapan](getting-started/setup/): Memasang kubectl dan kind, membuat cluster Kubernetes lokal di laptop, dan memastikan kubectl berbicara dengan cluster yang benar.
+- [Arsitektur Cluster](getting-started/architecture/): Komponen control plane dan node, perjalanan sebuah manifest dari kubectl sampai container berjalan, dan cara melihat komponen itu di cluster kind.
+
+### Workload
+
+- [Pod](workloads/pod/): Pod sebagai unit terkecil di Kubernetes, isi manifest sebuah pod, siklus hidupnya, dan kenapa kamu jarang membuat pod secara langsung.
+- [Deployment](workloads/deployment/): Deployment dan ReplicaSet, menjaga jumlah replika, rolling update ke versi baru, memantau rollout, dan kembali ke versi sebelumnya.
+- [Label dan Namespace](workloads/label-namespace/): Label dan selector untuk mengelompokkan objek, annotation untuk catatan tambahan, dan namespace untuk membagi cluster jadi ruang-ruang terpisah.
+- [Job dan CronJob](workloads/job-cronjob/): Menjalankan tugas yang punya titik selesai dengan Job, mengatur percobaan ulang, dan menjadwalkan tugas berkala dengan CronJob.
+
+### Jaringan
+
+- [Service](networking/service/): Service sebagai alamat tetap untuk sekumpulan pod, jenis ClusterIP, NodePort, dan LoadBalancer, DNS di dalam cluster, serta cara mengecek pod mana yang jadi tujuan.
+- [Ingress](networking/ingress/): Ingress untuk mengarahkan lalu lintas HTTP dari luar cluster ke beberapa Service berdasarkan host dan path, peran Ingress controller, dan TLS.
+
+### Konfigurasi
+
+- [ConfigMap dan Secret](configuration/configmap-secret/): Memisahkan konfigurasi dari image dengan ConfigMap dan Secret, memakainya sebagai environment variable atau file, dan batas keamanan Secret.
+- [Resource dan Probe](configuration/resource-probe/): Requests dan limits untuk CPU dan memori, akibat melewati batas, serta liveness, readiness, dan startup probe untuk memberi tahu Kubernetes kondisi aplikasimu.
+- [Volume](configuration/volume/): Kenapa file di container hilang saat pod dibuat ulang, volume sementara emptyDir, penyimpanan permanen dengan PersistentVolumeClaim, dan StatefulSet untuk aplikasi seperti database.
+
+### Operasional
+
+- [Debugging](operations/debugging/): Urutan langkah saat pod bermasalah, arti status yang sering muncul seperti ImagePullBackOff dan CrashLoopBackOff, serta perintah describe, logs, events, dan exec.
+- [Scaling](operations/scaling/): Menambah dan mengurangi replika secara manual, HorizontalPodAutoscaler yang mengatur jumlah pod berdasarkan pemakaian CPU, dan PodDisruptionBudget saat node dirawat.
+- [Kustomize](operations/kustomize/): Mengelola manifest untuk beberapa lingkungan dengan base dan overlay, mengganti image, replika, dan namespace tanpa menyalin YAML, memakai Kustomize bawaan kubectl.
+- [Helm](operations/helm/): Helm sebagai package manager Kubernetes, chart, values, dan release, cara memasang dan memperbarui aplikasi, melihat hasil render sebelum dipasang, dan rollback.
+
+### Keamanan
+
+- [RBAC](security/rbac/): Mengatur siapa boleh melakukan apa di cluster dengan Role, ClusterRole, RoleBinding, dan ServiceAccount, serta cara mengecek izin dengan kubectl auth can-i.
+- [Keamanan Pod](security/pod-security/): Membatasi apa yang bisa dilakukan container lewat securityContext, menerapkan Pod Security Standards per namespace, dan membatasi lalu lintas antar pod dengan NetworkPolicy.
+
 ## Cara pakai situs ini
 
 Contoh di situs ini dijalankan di cluster lokal buatan kind, yang dijelaskan di bab Persiapan. Manifest YAML ditulis lengkap, jadi kamu cukup menyimpannya ke file lalu menjalankan `kubectl apply`. Output perintah seperti `kubectl get` bakal sedikit beda di laptopmu: nama pod punya akhiran acak, umur resource dan alamat IP juga beda. Bentuk dan kolomnya tetap sama.
+
+## Pertanyaan umum
+
+<details>
+<summary>Perlu cluster di cloud?</summary>
+
+Nggak. Bab Persiapan memakai cluster lokal, jadi semua latihan bisa dijalankan di laptopmu.
+
+</details>
+
+<details>
+<summary>Harus paham Docker dulu?</summary>
+
+Sebaiknya tahu konsep container dan image. Perintah Docker yang dipakai di materi ini dijelaskan sambil jalan.
+
+</details>
+
+<details>
+<summary>Kenapa banyak YAML?</summary>
+
+Kubernetes bekerja lewat manifest YAML. Setiap manifest di materi ini pendek dan dijelaskan baris demi baris.
+
+</details>
 
 <LinkCard title="Bab 1: Pengenalan Kubernetes" href="getting-started/introduction/" description="Masalah yang diselesaikan Kubernetes, kapan kamu butuh, dan kapan sebenarnya belum perlu." />
