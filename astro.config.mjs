@@ -13,7 +13,7 @@ export default defineConfig({
 	integrations: [
 		starlight({
 			title: 'Learn Kubernetes',
-			description: 'Belajar Kubernetes dari nol: pod, deployment, service, ingress, konfigurasi, debugging, scaling, Kustomize, Helm, dan keamanan dasar.',
+			description: 'Learn Kubernetes from scratch: pods, deployments, services, ingress, configuration, debugging, scaling, Kustomize, Helm, and basic security.',
 			defaultLocale: 'root',
 			locales: { root: { label: 'English', lang: 'en' } },
 			lastUpdated: false,
