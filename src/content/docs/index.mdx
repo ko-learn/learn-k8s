@@ -19,7 +19,7 @@ hero:
 import { Icon } from '@astrojs/starlight/components';
 
 <div class="home-stats">
-	<div><strong>18</strong><span>bab pendek</span></div>
+	<div><strong>20</strong><span>bab pendek</span></div>
 	<div><strong>6</strong><span>bagian materi</span></div>
 	<div><strong>79</strong><span>blok kode untuk dicoba</span></div>
 </div>
@@ -51,15 +51,15 @@ import { Icon } from '@astrojs/starlight/components';
 
 </section>
 
-<section class="chap" data-section="workloads" data-total="4">
+<section class="chap" data-section="workloads" data-total="5">
 <img class="chap__art" src="sections/workloads.svg" alt="" width="240" height="96" loading="lazy" />
 
 ### Workload
 
 <p class="chap__desc">Pod, Deployment, label dan namespace, serta Job dan CronJob untuk pekerjaan yang punya akhir.</p>
-<p class="chap__meta">4 bab · sekitar 10 menit<em data-progress></em></p>
+<p class="chap__meta">5 bab · sekitar 13 menit<em data-progress></em></p>
 
-<button type="button" class="chap__open" data-chap-open>Lihat 4 bab</button>
+<button type="button" class="chap__open" data-chap-open>Lihat 5 bab</button>
 
 <dialog class="chap__dialog" aria-label="Daftar bab Workload">
 <form method="dialog" class="chap__dialog-head"><strong>Workload</strong><button type="submit" aria-label="Tutup">&times;</button></form>
@@ -69,6 +69,7 @@ import { Icon } from '@astrojs/starlight/components';
 <li><a href="workloads/deployment/" title="Deployment dan ReplicaSet, menjaga jumlah replika, rolling update ke versi baru, memantau rollout, dan kembali ke versi sebelumnya.">Deployment</a><small>2 mnt</small></li>
 <li><a href="workloads/label-namespace/" title="Label dan selector untuk mengelompokkan objek, annotation untuk catatan tambahan, dan namespace untuk membagi cluster jadi ruang-ruang terpisah.">Label dan Namespace</a><small>2 mnt</small></li>
 <li><a href="workloads/job-cronjob/" title="Menjalankan tugas yang punya titik selesai dengan Job, mengatur percobaan ulang, dan menjadwalkan tugas berkala dengan CronJob.">Job dan CronJob</a><small>2 mnt</small></li>
+<li><a href="workloads/statefulset-daemonset/" title="Memilih controller yang tepat untuk beban kerja yang bukan aplikasi tanpa keadaan biasa, yaitu StatefulSet untuk database dengan identitas tetap dan DaemonSet untuk agen yang harus ada di setiap node.">StatefulSet dan DaemonSet</a><small>3 mnt</small></li>
 </ol>
 
 </dialog>
@@ -120,15 +121,15 @@ import { Icon } from '@astrojs/starlight/components';
 
 </section>
 
-<section class="chap" data-section="operations" data-total="4">
+<section class="chap" data-section="operations" data-total="5">
 <img class="chap__art" src="sections/operations.svg" alt="" width="240" height="96" loading="lazy" />
 
 ### Operasional
 
 <p class="chap__desc">Mencari tahu kenapa pod bermasalah, scaling otomatis, mengelola manifest dengan Kustomize, dan memasang aplikasi dengan Helm.</p>
-<p class="chap__meta">4 bab · sekitar 10 menit<em data-progress></em></p>
+<p class="chap__meta">5 bab · sekitar 13 menit<em data-progress></em></p>
 
-<button type="button" class="chap__open" data-chap-open>Lihat 4 bab</button>
+<button type="button" class="chap__open" data-chap-open>Lihat 5 bab</button>
 
 <dialog class="chap__dialog" aria-label="Daftar bab Operasional">
 <form method="dialog" class="chap__dialog-head"><strong>Operasional</strong><button type="submit" aria-label="Tutup">&times;</button></form>
@@ -138,6 +139,7 @@ import { Icon } from '@astrojs/starlight/components';
 <li><a href="operations/scaling/" title="Menambah dan mengurangi replika secara manual, HorizontalPodAutoscaler yang mengatur jumlah pod berdasarkan pemakaian CPU, dan PodDisruptionBudget saat node dirawat.">Scaling</a><small>2 mnt</small></li>
 <li><a href="operations/kustomize/" title="Mengelola manifest untuk beberapa lingkungan dengan base dan overlay, mengganti image, replika, dan namespace tanpa menyalin YAML, memakai Kustomize bawaan kubectl.">Kustomize</a><small>2 mnt</small></li>
 <li><a href="operations/helm/" title="Helm sebagai package manager Kubernetes, chart, values, dan release, cara memasang dan memperbarui aplikasi, melihat hasil render sebelum dipasang, dan rollback.">Helm</a><small>2 mnt</small></li>
+<li><a href="operations/rollouts-rollbacks/" title="Memantau pembaruan bertahap Deployment, membaca riwayat revisi, membatalkan rilis yang bermasalah dengan rollback, dan mengatur strategi supaya pembaruan nggak menjatuhkan layanan.">Rollout dan Rollback</a><small>3 mnt</small></li>
 </ol>
 
 </dialog>
