@@ -1,6 +1,6 @@
 # Third-party assets
 
-The illustrations in `src/assets/hero.svg` and `public/sections/` come from the free illustration pack by [Lukasz Adam](https://lukaszadam.com/illustrations) (CC0 1.0). The saturated colors are shifted toward each site's accent hue; skin and wood tones are left as they are. The favicon glyph is from [Simple Icons](https://simpleicons.org) (CC0 1.0); the logo itself belongs to its respective owner.
+The illustrations in `src/assets/hero.svg` and `public/sections/` combine the Phippy and Friends characters from the [CNCF artwork repository](https://github.com/cncf/artwork/tree/main/other/phippy-and-friends) (CC BY 4.0, Cloud Native Computing Foundation) with the [Kubernetes icon set](https://github.com/kubernetes/community/tree/master/icons) (Apache-2.0 or CC BY 4.0, The Kubernetes Authors). Both are used unmodified.
 
 ```
 The MIT License (MIT)
