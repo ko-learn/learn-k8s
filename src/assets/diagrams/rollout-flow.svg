@@ -1,0 +1,44 @@
+<svg width="930pt" height="583pt"
+ viewBox="0.00 0.00 930.00 583.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(28.8 554.08)">
+<title>G</title>
+<text xml:space="preserve" text-anchor="middle" x="436.34" y="-10.6" font-family="Inter, Arial, sans-serif" font-size="22.00" fill="#555555">Kapasitas dijaga selama pembaruan</text>
+<g id="node1" class="node">
+<title>n0</title>
+<path fill="#e2eaf8" stroke="#274f9b" stroke-width="3" d="M183.77,-319.44C183.77,-319.44 11.59,-319.44 11.59,-319.44 5.59,-319.44 -0.41,-313.44 -0.41,-307.44 -0.41,-307.44 -0.41,-252.24 -0.41,-252.24 -0.41,-246.24 5.59,-240.24 11.59,-240.24 11.59,-240.24 183.77,-240.24 183.77,-240.24 189.77,-240.24 195.77,-246.24 195.77,-252.24 195.77,-252.24 195.77,-307.44 195.77,-307.44 195.77,-313.44 189.77,-319.44 183.77,-319.44"/>
+<text xml:space="preserve" text-anchor="middle" x="97.68" y="-270.84" font-family="Inter, Arial, sans-serif" font-size="30.00" fill="#1b1b1f">Ubah image</text>
+</g>
+<g id="node2" class="node">
+<title>n1</title>
+<path fill="#e2eaf8" stroke="#274f9b" stroke-width="3" d="M395.62,-337.44C395.62,-337.44 261.73,-337.44 261.73,-337.44 255.73,-337.44 249.73,-331.44 249.73,-325.44 249.73,-325.44 249.73,-234.24 249.73,-234.24 249.73,-228.24 255.73,-222.24 261.73,-222.24 261.73,-222.24 395.62,-222.24 395.62,-222.24 401.62,-222.24 407.62,-228.24 407.62,-234.24 407.62,-234.24 407.62,-325.44 407.62,-325.44 407.62,-331.44 401.62,-337.44 395.62,-337.44"/>
+<text xml:space="preserve" text-anchor="middle" x="328.68" y="-288.84" font-family="Inter, Arial, sans-serif" font-size="30.00" fill="#1b1b1f">Pod baru</text>
+<text xml:space="preserve" text-anchor="middle" x="328.68" y="-252.84" font-family="Inter, Arial, sans-serif" font-size="30.00" fill="#1b1b1f">dibuat</text>
+</g>
+<g id="edge1" class="edge">
+<title>n0&#45;&gt;n1</title>
+<path fill="none" stroke="#274f9b" stroke-width="3" d="M197.12,-279.84C208.61,-279.84 220.31,-279.84 231.76,-279.84"/>
+<polygon fill="#274f9b" stroke="#274f9b" stroke-width="3" points="231.76,-284.04 243.76,-279.84 231.76,-275.64 231.76,-284.04"/>
+</g>
+<g id="node3" class="node">
+<title>n2</title>
+<path fill="#e2eaf8" stroke="#274f9b" stroke-width="3" d="M636.79,-319.44C636.79,-319.44 474.56,-319.44 474.56,-319.44 468.56,-319.44 462.56,-313.44 462.56,-307.44 462.56,-307.44 462.56,-252.24 462.56,-252.24 462.56,-246.24 468.56,-240.24 474.56,-240.24 474.56,-240.24 636.79,-240.24 636.79,-240.24 642.79,-240.24 648.79,-246.24 648.79,-252.24 648.79,-252.24 648.79,-307.44 648.79,-307.44 648.79,-313.44 642.79,-319.44 636.79,-319.44"/>
+<text xml:space="preserve" text-anchor="middle" x="555.68" y="-270.84" font-family="Inter, Arial, sans-serif" font-size="30.00" fill="#1b1b1f">Probe lulus</text>
+</g>
+<g id="edge2" class="edge">
+<title>n1&#45;&gt;n2</title>
+<path fill="none" stroke="#274f9b" stroke-width="3" d="M409,-279.84C420.66,-279.84 432.84,-279.84 444.97,-279.84"/>
+<polygon fill="#274f9b" stroke="#274f9b" stroke-width="3" points="444.9,-284.04 456.9,-279.84 444.9,-275.64 444.9,-284.04"/>
+</g>
+<g id="node4" class="node">
+<title>n3</title>
+<path fill="#e2eaf8" stroke="#274f9b" stroke-width="3" d="M860.86,-337.44C860.86,-337.44 714.49,-337.44 714.49,-337.44 708.49,-337.44 702.49,-331.44 702.49,-325.44 702.49,-325.44 702.49,-234.24 702.49,-234.24 702.49,-228.24 708.49,-222.24 714.49,-222.24 714.49,-222.24 860.86,-222.24 860.86,-222.24 866.86,-222.24 872.86,-228.24 872.86,-234.24 872.86,-234.24 872.86,-325.44 872.86,-325.44 872.86,-331.44 866.86,-337.44 860.86,-337.44"/>
+<text xml:space="preserve" text-anchor="middle" x="787.68" y="-288.84" font-family="Inter, Arial, sans-serif" font-size="30.00" fill="#1b1b1f">Pod lama</text>
+<text xml:space="preserve" text-anchor="middle" x="787.68" y="-252.84" font-family="Inter, Arial, sans-serif" font-size="30.00" fill="#1b1b1f">dimatikan</text>
+</g>
+<g id="edge3" class="edge">
+<title>n2&#45;&gt;n3</title>
+<path fill="none" stroke="#274f9b" stroke-width="3" d="M650.23,-279.84C661.51,-279.84 673.07,-279.84 684.47,-279.84"/>
+<polygon fill="#274f9b" stroke="#274f9b" stroke-width="3" points="684.45,-284.04 696.45,-279.84 684.45,-275.64 684.45,-284.04"/>
+</g>
+</g>
+</svg>

@@ -30,6 +30,8 @@ Pesan itu menunjukkan Pod baru menggantikan yang lama satu per satu. Selama itu 
 
 Kecepatan dan keamanan diatur lewat `maxSurge` dan `maxUnavailable`. `maxSurge` ialah berapa Pod ekstra boleh dibuat di atas jumlah yang diinginkan, dan `maxUnavailable` ialah berapa Pod boleh nggak tersedia selama pembaruan.
 
+![Alur rolling update](../../../assets/diagrams/rollout-flow.svg)
+
 ```yaml title="deployment.yaml"
 spec:
   replicas: 3
