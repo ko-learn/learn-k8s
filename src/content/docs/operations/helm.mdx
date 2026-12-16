@@ -1,28 +1,28 @@
 ---
-title: Helm
-description: Helm sebagai package manager Kubernetes, chart, values, dan release, cara memasang dan memperbarui aplikasi, melihat hasil render sebelum dipasang, dan rollback.
+title: "Helm"
+description: "Helm as the Kubernetes package manager: charts, values, and releases, how to install and upgrade an application, preview the rendered result, and roll back."
 sidebar:
   order: 4
 ---
 
 import { Aside } from '@astrojs/starlight/components';
 
-Memasang aplikasi pihak ketiga seperti database, monitoring, atau Ingress controller bisa butuh puluhan manifest. Helm membungkus manifest itu jadi satu paket yang disebut chart, lengkap dengan pengaturan yang bisa kamu ubah.
+Installing third-party software like a database, monitoring, or an Ingress controller can take dozens of manifests. Helm wraps those manifests in one package called a chart, together with settings you can change.
 
-## Chart, values, dan release
+## Charts, values, and releases
 
-| Istilah | Artinya |
+| Term | Meaning |
 |---|---|
-| Chart | Paket berisi template manifest dan nilai bawaannya |
-| Values | Pengaturan yang mengisi template, misalnya jumlah replika atau ukuran disk |
-| Release | Satu pemasangan chart di cluster, dengan nama sendiri |
-| Repository | Tempat chart disimpan dan diunduh |
+| Chart | A package with manifest templates and their default values |
+| Values | The settings that fill in the templates, for example the number of replicas or disk size |
+| Release | One installation of a chart in the cluster, with a name of its own |
+| Repository | A place where charts are stored and downloaded |
 
-Satu chart bisa dipasang beberapa kali dengan nama release berbeda, misalnya `redis-cache` dan `redis-antrian` dari chart yang sama. Cara memasang Helm ada di [panduan instalasi Helm](https://helm.sh/docs/intro/install/).
+One chart can be installed several times under different release names, for example `redis-cache` and `redis-queue` from the same chart. How to install Helm is in the [Helm installation guide](https://helm.sh/docs/intro/install/).
 
-## Memasang chart
+## Installing a chart
 
-Chart modern banyak disimpan di registry OCI, sama seperti image container:
+Many modern charts are stored in OCI registries, the same as container images:
 
 ```bash title="Terminal"
 helm install cache oci://registry-1.docker.io/bitnamicharts/valkey \
@@ -36,7 +36,7 @@ NAME    NAMESPACE   REVISION   UPDATED                    STATUS     CHART      
 cache   shop        1          2026-12-14 09:41:12 +0700  deployed   valkey-2.4.1   8.1.3
 ```
 
-Opsi `--set` mengganti satu nilai. Untuk banyak nilai, tulis file values sendiri:
+The option `--set` replaces one value. For many values, write your own values file:
 
 ```yaml title="values-cache.yaml"
 architecture: standalone
@@ -51,11 +51,11 @@ primary:
       memory: 128Mi
 ```
 
-Daftar semua nilai yang bisa diubah ditampilkan oleh `helm show values <chart>`.
+The list of all values you can change is shown by `helm show values <chart>`.
 
-## Melihat sebelum memasang
+## Looking before installing
 
-`helm template` merender chart jadi manifest biasa tanpa menyentuh cluster. Cara ini berguna untuk memeriksa apa yang sebenarnya akan dibuat:
+`helm template` renders a chart into plain manifests without touching the cluster. This is useful for checking what would really be created:
 
 ```bash title="Terminal"
 helm template cache oci://registry-1.docker.io/bitnamicharts/valkey -f values-cache.yaml > output.yaml
@@ -72,9 +72,9 @@ grep '^kind:' output.yaml | sort | uniq -c
       1 kind: StatefulSet
 ```
 
-## Upgrade dan rollback
+## Upgrade and rollback
 
-Setiap perubahan pada release membuat revisi baru:
+Every change to a release makes a new revision:
 
 ```bash title="Terminal"
 helm upgrade cache oci://registry-1.docker.io/bitnamicharts/valkey -n shop -f values-cache.yaml
@@ -89,23 +89,23 @@ REVISION   UPDATED                    STATUS       CHART          APP VERSION   
 Rollback was a success! Happy Helming!
 ```
 
-`helm uninstall cache -n shop` menghapus semua objek release itu.
+`helm uninstall cache -n shop` deletes all the objects of that release.
 
-## Helm atau Kustomize
+## Helm or Kustomize
 
-Keduanya sering dipakai bersama. Helm cocok untuk memasang aplikasi pihak ketiga yang sudah punya chart. Kustomize cocok untuk manifest aplikasimu sendiri, karena YAML-nya tetap YAML biasa tanpa bahasa template.
+The two are often used together. Helm fits installing third-party software that already has a chart. Kustomize fits the manifests of your own application, because its YAML stays ordinary YAML with no template language.
 
 <Aside type="caution">
-Tulis versi chart dengan opsi `--version` di setiap `install` dan `upgrade`. Tanpa itu, Helm memakai versi terbaru, dan upgrade yang kamu kira cuma mengubah satu nilai bisa ikut menaikkan versi chart beserta perubahan besar di dalamnya.
+Pin the chart version with the option `--version` on every `install` and `upgrade`. Without it, Helm uses the latest version, and an upgrade you thought only changed one value can also raise the chart version, along with the big changes inside it.
 </Aside>
 
-<Aside type="tip" title="Kalau dikerjakan AI agent">
-Sebelum agent menjalankan `helm upgrade`, jalankan `helm get values cache -n shop` untuk melihat nilai yang sedang dipakai, lalu bandingkan dengan file values yang ia ubah. Nilai yang dulu dipasang lewat `--set` hilang kalau upgrade berikutnya nggak menyertakannya lagi.
+<Aside type="tip" title="If an AI agent does the work">
+Before an agent runs `helm upgrade`, run `helm get values cache -n shop` to see the values in use, then compare them with the values file it changed. A value that was once installed through `--set` is lost if the next upgrade doesn't include it again.
 </Aside>
 
-## Ringkasan
+## Summary
 
-- Chart berisi template manifest, values mengisi template itu, dan release jadi hasil pemasangannya.
-- `helm install` memasang chart, dengan nilai dari `--set` atau file values.
-- `helm template` merender manifest tanpa menyentuh cluster.
-- Setiap upgrade membuat revisi baru yang bisa dikembalikan dengan `helm rollback`.
+- A chart holds manifest templates, values fill in those templates, and a release is the result of an installation.
+- `helm install` installs a chart, with values from `--set` or a values file.
+- `helm template` renders manifests without touching the cluster.
+- Every upgrade makes a new revision that can be restored with `helm rollback`.

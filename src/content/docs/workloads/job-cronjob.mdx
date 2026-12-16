@@ -1,17 +1,17 @@
 ---
-title: Job dan CronJob
-description: Menjalankan tugas yang punya titik selesai dengan Job, mengatur percobaan ulang, dan menjadwalkan tugas berkala dengan CronJob.
+title: "Jobs and CronJobs"
+description: "Run tasks that have an end with a Job, control retries, and schedule recurring tasks with a CronJob."
 sidebar:
   order: 4
 ---
 
 import { Aside } from '@astrojs/starlight/components';
 
-Deployment dirancang untuk program yang harus jalan terus. Migrasi database, kirim laporan harian, atau membersihkan file lama punya titik selesai. Untuk pekerjaan seperti itu, Kubernetes menyediakan Job dan CronJob.
+A Deployment is built for programs that have to keep running. A database migration, sending a daily report, or cleaning out old files all have an end. For work like that, Kubernetes offers Jobs and CronJobs.
 
 ## Job
 
-Job menjalankan pod sampai berhasil selesai. Kalau container berhenti dengan error, Job membuat percobaan baru. Buat kerangkanya:
+A Job runs a pod until it finishes successfully. If the container stops with an error, the Job makes a new attempt. Make the skeleton:
 
 ```bash
 kubectl create job db-migration --image=busybox:1.37 --dry-run=client -o yaml -- sh -c 'echo migration done'
@@ -38,11 +38,11 @@ spec:
 status: {}
 ```
 
-Opsi untuk `kubectl` ditulis sebelum `--`, dan semua yang ada sesudahnya jadi perintah untuk container. Tanpa pemisah itu, `kubectl` bisa salah mengira bagian perintahmu sebagai opsinya sendiri. Perhatikan `restartPolicy: Never` di hasilnya: pod milik Job nggak boleh memakai `Always`, karena pod-nya memang harus berhenti.
+Options for `kubectl` go before `--`, and everything after it becomes the command for the container. Without that separator, `kubectl` may mistake part of your command for its own options. Notice `restartPolicy: Never` in the result: a pod that belongs to a Job may not use `Always`, because the pod is supposed to stop.
 
-## Mengatur percobaan dan batas waktu
+## Setting retries and time limits
 
-Manifest yang sudah dirapikan, dengan beberapa pengaturan penting:
+The tidied manifest, with a few important settings:
 
 ```yaml title="job.yaml"
 apiVersion: batch/v1
@@ -62,11 +62,11 @@ spec:
           command: ['sh', '-c', 'echo migration done']
 ```
 
-| Kolom | Artinya |
+| Field | Meaning |
 |---|---|
-| `backoffLimit` | Jumlah percobaan ulang sebelum Job dinyatakan gagal. Bawaannya 6. |
-| `activeDeadlineSeconds` | Batas waktu total. Job yang lewat batas dihentikan. |
-| `ttlSecondsAfterFinished` | Job dan pod-nya dihapus otomatis setelah sekian detik selesai. |
+| `backoffLimit` | The number of retries before the Job is declared failed. The default is 6. |
+| `activeDeadlineSeconds` | The total time limit. A Job that passes it is stopped. |
+| `ttlSecondsAfterFinished` | The Job and its pods are deleted automatically this many seconds after it finishes. |
 
 ```bash title="Terminal"
 kubectl apply -f job.yaml
@@ -83,7 +83,7 @@ migration done
 
 ## CronJob
 
-CronJob membuat Job baru sesuai jadwal dengan format cron: menit, jam, tanggal, bulan, dan hari dalam minggu.
+A CronJob creates a new Job on a schedule in cron format: minute, hour, day of the month, month, and day of the week.
 
 ```bash
 kubectl create cronjob daily-report --image=busybox:1.37 --schedule='30 1 * * *' --dry-run=client -o yaml -- sh -c 'echo sending report'
@@ -115,27 +115,27 @@ spec:
 status: {}
 ```
 
-Jadwal `30 1 * * *` berarti setiap hari pukul 01.30. Zona waktunya mengikuti control plane, biasanya UTC. Untuk memakai zona waktu lain, isi kolom `spec.timeZone`, misalnya `Asia/Jakarta`.
+The schedule `30 1 * * *` means every day at 01:30. The time zone follows the control plane, usually UTC. To use another time zone, fill in the field `spec.timeZone`, for example `Asia/Jakarta`.
 
-Beberapa pengaturan CronJob yang sering dipakai:
+A few CronJob settings that are often used:
 
-- `concurrencyPolicy: Forbid` melewatkan jadwal baru kalau Job sebelumnya masih berjalan.
-- `startingDeadlineSeconds` membatasi seberapa telat sebuah jadwal masih boleh dijalankan.
-- `successfulJobsHistoryLimit` dan `failedJobsHistoryLimit` mengatur berapa banyak Job lama yang disimpan.
+- `concurrencyPolicy: Forbid` skips a new run if the previous Job is still running.
+- `startingDeadlineSeconds` limits how late a run may still be started.
+- `successfulJobsHistoryLimit` and `failedJobsHistoryLimit` set how many old Jobs are kept.
 
-Untuk mencoba CronJob tanpa menunggu jadwalnya, buat Job dari CronJob itu secara manual:
+To try a CronJob without waiting for its schedule, create a Job from the CronJob by hand:
 
 ```bash title="Terminal"
 kubectl create job test-report --from=cronjob/daily-report
 ```
 
 <Aside type="caution">
-Job bisa dijalankan lebih dari sekali: saat percobaan ulang, atau saat CronJob terlambat dan mengejar jadwal. Tulis tugasnya supaya aman dijalankan dua kali, misalnya migrasi yang mengecek dulu apakah perubahannya sudah ada.
+A Job can run more than once: on a retry, or when a CronJob is late and catches up. Write the task so it is safe to run twice, for example a migration that first checks whether the change already exists.
 </Aside>
 
-## Ringkasan
+## Summary
 
-- Job menjalankan pod sampai selesai dan mengulang kalau gagal, sampai batas `backoffLimit`.
-- `activeDeadlineSeconds` membatasi waktu, dan `ttlSecondsAfterFinished` membersihkan Job yang sudah selesai.
-- CronJob membuat Job sesuai jadwal cron, dengan zona waktu bawaan UTC.
-- Tugas di Job harus aman dijalankan lebih dari sekali.
+- A Job runs a pod until it finishes and repeats on failure, up to `backoffLimit`.
+- `activeDeadlineSeconds` limits the time, and `ttlSecondsAfterFinished` cleans up finished Jobs.
+- A CronJob makes Jobs on a cron schedule, with UTC as the default time zone.
+- The task in a Job must be safe to run more than once.

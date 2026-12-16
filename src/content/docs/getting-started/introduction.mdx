@@ -1,28 +1,28 @@
 ---
-title: Pengenalan Kubernetes
-description: Masalah yang diselesaikan Kubernetes, cara kerjanya yang deklaratif, istilah dasar yang bakal sering muncul, dan kapan kamu sebenarnya belum butuh Kubernetes.
+title: "Introduction to Kubernetes"
+description: "The problem Kubernetes solves, how its declarative approach works, the basic terms you will keep seeing, and when you don't need Kubernetes yet."
 sidebar:
   order: 1
 ---
 
 import { Aside } from '@astrojs/starlight/components';
 
-Kubernetes menjalankan container di sekumpulan mesin dan menjaganya tetap berjalan sesuai keinginanmu. Sebelum masuk ke perintah dan YAML, bab ini membahas masalah apa yang sebenarnya diselesaikan Kubernetes.
+Kubernetes runs containers across a group of machines and keeps them running the way you want. Before getting into commands and YAML, this chapter looks at what problem Kubernetes really solves.
 
-## Dari satu server ke banyak server
+## From one server to many
 
-Bayangkan aplikasi toko online yang dikemas sebagai container. Di satu server, menjalankannya cukup dengan `docker run`. Masalah mulai muncul saat aplikasinya tumbuh:
+Picture an online shop app packaged as a container. On a single server, `docker run` is enough to start it. Problems begin when the app grows:
 
-- Pengunjung bertambah, jadi aplikasi perlu dijalankan sepuluh salinan di lima server.
-- Salah satu server mati tengah malam, dan salinan di dalamnya harus dipindah ke server lain.
-- Versi baru harus dirilis tanpa membuat situs mati sedetik pun.
-- Salinan yang macet harus dikenali dan dinyalakan ulang otomatis.
+- More visitors arrive, so the app needs ten copies on five servers.
+- One server dies in the middle of the night, and the copies on it have to move to another server.
+- A new version has to be released without the site going down for even a second.
+- A copy that is stuck has to be noticed and restarted automatically.
 
-Mengurus semua itu dengan skrip buatan sendiri cepat jadi rumit. Kubernetes mengambil alih pekerjaan ini: kamu menyerahkan sekumpulan mesin, dan Kubernetes memutuskan container mana jalan di mesin mana.
+Handling all of that with home-made scripts gets complicated fast. Kubernetes takes over this work: you hand it a group of machines, and it decides which container runs on which machine.
 
-## Deklaratif: tulis keinginan, bukan langkah
+## Declarative: write what you want, not the steps
 
-Cara kerja Kubernetes berbeda dengan menjalankan perintah satu per satu. Kamu menulis kondisi yang kamu inginkan, misalnya "aplikasi toko versi 1.4 harus berjalan tiga salinan", dalam bentuk file YAML yang disebut manifest. Kubernetes lalu terus-menerus membandingkan kondisi nyata dengan keinginan itu dan memperbaiki selisihnya.
+Kubernetes works differently from running commands one by one. You write down the state you want, for example "version 1.4 of the shop app must run as three copies", in a YAML file called a manifest. Kubernetes then keeps comparing the real state with that wish and fixes the difference.
 
 ```yaml title="desired-state.yaml"
 apiVersion: apps/v1
@@ -44,38 +44,38 @@ spec:
           image: nginx:1.27
 ```
 
-Kalau satu salinan mati, Kubernetes melihat jumlahnya tinggal dua dan menyalakan satu lagi. Kamu nggak perlu menulis perintah "nyalakan ulang"; cukup keinginan "harus tiga".
+If one copy dies, Kubernetes sees that only two are left and starts another. You don't have to write a "restart" command. The wish "there must be three" is enough.
 
-Pola membandingkan dan memperbaiki ini disebut reconciliation loop, dan hampir semua bagian Kubernetes bekerja dengan cara itu.
+This pattern of comparing and fixing is called a reconciliation loop, and almost every part of Kubernetes works that way.
 
-## Istilah yang bakal sering muncul
+## Terms you will keep seeing
 
-| Istilah | Artinya |
+| Term | Meaning |
 |---|---|
-| Cluster | Sekumpulan mesin yang dikelola satu Kubernetes |
-| Node | Satu mesin di dalam cluster, fisik atau virtual |
-| Pod | Unit terkecil yang dijalankan: satu container atau lebih yang selalu berjalan bersama |
-| Deployment | Pengelola pod yang menjaga jumlah salinan dan mengatur rilis versi baru |
-| Service | Alamat tetap untuk menjangkau sekumpulan pod |
-| Namespace | Pembagian cluster jadi ruang-ruang terpisah |
-| Manifest | File YAML yang menuliskan keinginanmu |
-| `kubectl` | Program command line untuk berbicara dengan cluster |
+| Cluster | A group of machines managed by one Kubernetes |
+| Node | One machine in the cluster, physical or virtual |
+| Pod | The smallest unit that runs: one or more containers that always run together |
+| Deployment | A manager for pods that keeps the number of copies and handles releasing new versions |
+| Service | A fixed address for reaching a group of pods |
+| Namespace | A way to split a cluster into separate spaces |
+| Manifest | A YAML file that writes down what you want |
+| `kubectl` | The command line program for talking to the cluster |
 
-Semua istilah itu dibahas satu per satu di bab-bab berikutnya.
+All of these terms are covered one by one in the next chapters.
 
-## Kapan belum butuh Kubernetes
+## When you don't need Kubernetes yet
 
-Kubernetes menyelesaikan masalah orang yang menjalankan banyak layanan di banyak mesin, dan ongkosnya nyata: konsep yang banyak, komponen yang harus dirawat, dan cara debugging yang berbeda.
+Kubernetes solves the problem of people who run many services on many machines, and its cost is real: a lot of concepts, components to look after, and a different way of debugging.
 
-Kalau aplikasimu cuma satu atau dua layanan, platform seperti layanan container terkelola, PaaS, atau satu VM dengan Docker Compose sering lebih masuk akal. Kubernetes mulai sepadan saat tim mengelola banyak layanan, butuh rilis tanpa downtime yang rutin, atau perusahaanmu memang sudah memakainya.
+If your app is only one or two services, a platform like a managed container service, a PaaS, or one VM with Docker Compose often makes more sense. Kubernetes starts to pay off when a team runs many services, needs regular releases with no downtime, or your company already uses it.
 
 <Aside>
-Belajar Kubernetes tetap berguna walaupun proyekmu belum memakainya. Banyak platform modern, dari layanan serverless sampai platform data, dibangun di atasnya, dan istilahnya muncul di mana-mana.
+Learning Kubernetes is still useful even if your project doesn't use it. Many modern platforms, from serverless services to data platforms, are built on top of it, and its terms show up everywhere.
 </Aside>
 
-## Ringkasan
+## Summary
 
-- Kubernetes menjalankan container di banyak mesin dan menjaganya tetap sesuai keinginanmu.
-- Kamu menulis kondisi yang diinginkan dalam manifest YAML, dan Kubernetes terus memperbaiki selisih antara keinginan dan kenyataan.
-- Istilah dasarnya: cluster, node, pod, Deployment, Service, namespace, dan `kubectl`.
-- Untuk aplikasi kecil, platform yang lebih sederhana sering lebih masuk akal daripada Kubernetes.
+- Kubernetes runs containers on many machines and keeps them matching what you want.
+- You write the state you want in a YAML manifest, and Kubernetes keeps fixing the gap between the wish and reality.
+- The basic terms are cluster, node, pod, Deployment, Service, namespace, and `kubectl`.
+- For a small app, a simpler platform often makes more sense than Kubernetes.

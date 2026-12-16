@@ -1,25 +1,25 @@
 ---
-title: Persiapan
-description: Memasang kubectl dan kind, membuat cluster Kubernetes lokal di laptop, dan memastikan kubectl berbicara dengan cluster yang benar.
+title: "Setup"
+description: "Install kubectl and kind, create a local Kubernetes cluster on your laptop, and make sure kubectl is talking to the right cluster."
 sidebar:
   order: 2
 ---
 
 import { Aside } from '@astrojs/starlight/components';
 
-Semua contoh di materi ini dijalankan di cluster lokal yang hidup di laptopmu. Cluster seperti ini gratis, bisa dihapus dan dibuat ulang dalam semenit, dan aman untuk dipakai bereksperimen.
+Every example in this material runs on a local cluster that lives on your laptop. A cluster like this is free, can be deleted and rebuilt in a minute, and is safe to experiment on.
 
-## Alat yang dibutuhkan
+## The tools you need
 
-| Alat | Fungsinya |
+| Tool | What it does |
 |---|---|
-| Docker | Menjalankan container. kind memakai container Docker sebagai node cluster. |
-| kind | Membuat cluster Kubernetes di dalam container Docker. |
-| kubectl | Program command line untuk berbicara dengan cluster. |
+| Docker | Runs containers. kind uses Docker containers as the cluster nodes. |
+| kind | Creates a Kubernetes cluster inside Docker containers. |
+| kubectl | The command line program for talking to the cluster. |
 
-Pasang Docker Desktop di Windows atau macOS, atau Docker Engine di Linux. Lalu pasang kind dan kubectl mengikuti [panduan instalasi kind](https://kind.sigs.k8s.io/docs/user/quick-start/#installation) dan [panduan instalasi kubectl](https://kubernetes.io/docs/tasks/tools/). Di macOS dengan Homebrew, cukup `brew install kind kubectl`.
+Install Docker Desktop on Windows or macOS, or Docker Engine on Linux. Then install kind and kubectl by following the [kind installation guide](https://kind.sigs.k8s.io/docs/user/quick-start/#installation) and the [kubectl installation guide](https://kubernetes.io/docs/tasks/tools/). On macOS with Homebrew, `brew install kind kubectl` is enough.
 
-Cek keduanya sudah terpasang:
+Check that both are installed:
 
 ```bash title="Terminal"
 kind version
@@ -32,15 +32,15 @@ Client Version: v1.34.1
 Kustomize Version: v5.7.1
 ```
 
-Angka versimu boleh beda. Usahakan versi kubectl nggak terpaut lebih dari satu versi minor dari versi cluster.
+Your version numbers may differ. Try to keep the kubectl version within one minor version of the cluster version.
 
-## Membuat cluster
+## Creating a cluster
 
 ```bash title="Terminal"
 kind create cluster --name sandbox
 ```
 
-Perintah ini mengunduh image node Kubernetes (cukup sekali), menyalakannya sebagai container, lalu menulis alamat cluster ke file konfigurasi kubectl. Setelah selesai, cek node-nya:
+This command downloads the Kubernetes node image (only once), starts it as a container, then writes the cluster address into the kubectl config file. When it finishes, check the node:
 
 ```bash title="Terminal"
 kubectl get nodes
@@ -51,11 +51,11 @@ NAME                    STATUS   ROLES           AGE   VERSION
 sandbox-control-plane   Ready    control-plane   48s   v1.34.0
 ```
 
-Satu node dengan status `Ready` berarti cluster-mu siap. Cluster dari kind cuma punya satu node, yang sekaligus menjalankan komponen pengelola cluster dan aplikasimu. Untuk belajar, itu sudah cukup.
+One node with the status `Ready` means your cluster is ready. A cluster from kind has just one node, which runs both the cluster management components and your applications. For learning, that is enough.
 
-## Context: cluster mana yang sedang kamu ajak bicara
+## Context: which cluster you are talking to
 
-kubectl bisa menyimpan alamat banyak cluster sekaligus di file `~/.kube/config`. Tiap pasangan cluster dan pengguna disebut context, dan satu context sedang aktif:
+kubectl can store the addresses of many clusters at once in the file `~/.kube/config`. Each pair of cluster and user is called a context, and one context is active:
 
 ```bash title="Terminal"
 kubectl config get-contexts
@@ -67,32 +67,32 @@ CURRENT   NAME           CLUSTER        AUTHINFO       NAMESPACE
           staging-shop   staging-shop   deo@shop
 ```
 
-Tanda `*` menunjukkan context aktif. kind menamai context-nya `kind-` diikuti nama cluster. Untuk berpindah context:
+The `*` marks the active context. kind names its context `kind-` followed by the cluster name. To switch contexts:
 
 ```bash title="Terminal"
 kubectl config use-context kind-sandbox
 ```
 
 <Aside type="danger">
-Biasakan mengecek context aktif dengan `kubectl config current-context` sebelum menjalankan perintah yang mengubah atau menghapus sesuatu. Perintah `kubectl delete` yang dijalankan di context yang salah bisa menghapus aplikasi di cluster sungguhan.
+Make a habit of checking the active context with `kubectl config current-context` before running a command that changes or deletes something. A `kubectl delete` run in the wrong context can delete an application on a real cluster.
 </Aside>
 
-<Aside type="tip" title="Kalau dikerjakan AI agent">
-Sebelum membiarkan agent menjalankan `kubectl`, jalankan `kubectl config current-context` dan pastikan hasilnya `kind-sandbox` atau cluster latihan lain. Kalau laptopmu juga menyimpan context cluster kantor, pertimbangkan memberi agent file konfigurasi terpisah lewat variabel `KUBECONFIG` yang cuma berisi cluster latihan.
+<Aside type="tip" title="If an AI agent does the work">
+Before letting an agent run `kubectl`, run `kubectl config current-context` and make sure the result is `kind-sandbox` or another practice cluster. If your laptop also holds the context of a work cluster, consider giving the agent a separate config file through the `KUBECONFIG` variable that only contains the practice cluster.
 </Aside>
 
-## Menghapus dan membuat ulang
+## Deleting and recreating
 
-Kalau cluster-mu berantakan setelah bereksperimen, hapus dan buat lagi dari nol:
+If your cluster gets messy after experiments, delete it and build it again from scratch:
 
 ```bash title="Terminal"
 kind delete cluster --name sandbox
 kind create cluster --name sandbox
 ```
 
-## Ringkasan
+## Summary
 
-- Contoh di materi ini memakai cluster lokal buatan kind, yang menjalankan node Kubernetes di dalam container Docker.
-- `kubectl get nodes` dengan status `Ready` berarti cluster siap dipakai.
-- kubectl bisa menyimpan banyak cluster; context aktif menentukan cluster mana yang kamu ajak bicara.
-- Cek `kubectl config current-context` sebelum menjalankan perintah yang mengubah sesuatu.
+- The examples in this material use a local cluster made by kind, which runs Kubernetes nodes inside Docker containers.
+- `kubectl get nodes` showing `Ready` means the cluster is ready to use.
+- kubectl can hold many clusters. The active context decides which cluster you talk to.
+- Check `kubectl config current-context` before running a command that changes something.

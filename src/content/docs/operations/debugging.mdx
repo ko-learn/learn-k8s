@@ -1,15 +1,15 @@
 ---
-title: Debugging
-description: Urutan langkah saat pod bermasalah, arti status yang sering muncul seperti ImagePullBackOff dan CrashLoopBackOff, serta perintah describe, logs, events, dan exec.
+title: "Debugging"
+description: "The order of steps when a pod has a problem, what common statuses like ImagePullBackOff and CrashLoopBackOff mean, and the describe, logs, events, and exec commands."
 sidebar:
   order: 1
 ---
 
 import { Aside } from '@astrojs/starlight/components';
 
-Saat aplikasi di Kubernetes nggak jalan, informasinya tersebar di beberapa tempat: status pod, event, dan log container. Bab ini menyusun urutan langkah untuk menemukannya.
+When an application on Kubernetes doesn't work, the clues are spread over a few places: the pod status, events, and container logs. This chapter puts the steps in an order that finds them.
 
-## 1. Lihat status pod
+## 1. Look at the pod status
 
 ```bash title="Terminal"
 kubectl get pods
@@ -22,19 +22,19 @@ shop-web-7c9d8b6f5d-8kzq2   0/1     ImagePullBackOff   0             4m
 shop-db-0                   0/1     Pending            0             4m
 ```
 
-Kolom `STATUS` biasanya sudah menunjukkan arah:
+The `STATUS` column usually already points the way:
 
-| Status | Artinya | Cek ini |
+| Status | Meaning | Check this |
 |---|---|---|
-| `Pending` | Belum dapat node | Event: kurang CPU atau memori, atau PVC belum tersedia |
-| `ImagePullBackOff` | Image gagal diunduh | Nama dan tag image, akses ke registry privat |
-| `CrashLoopBackOff` | Container terus mati setelah menyala | Log container sebelumnya |
-| `CreateContainerConfigError` | Konfigurasi pod salah | ConfigMap atau Secret yang dirujuk belum ada |
-| `Running` tapi `READY 0/1` | Readiness probe gagal | Path dan port probe |
+| `Pending` | No node yet | Events: not enough CPU or memory, or the PVC isn't available |
+| `ImagePullBackOff` | The image couldn't be pulled | The image name and tag, access to a private registry |
+| `CrashLoopBackOff` | The container keeps dying after it starts | The logs of the previous container |
+| `CreateContainerConfigError` | The pod configuration is wrong | The ConfigMap or Secret it refers to doesn't exist yet |
+| `Running` but `READY 0/1` | The readiness probe fails | The probe path and port |
 
-## 2. describe dan event
+## 2. describe and events
 
-`kubectl describe` menampilkan detail pod, dan bagian paling bergunanya ada di paling bawah: `Events`.
+`kubectl describe` shows the details of a pod, and the most useful part is at the very bottom: `Events`.
 
 ```bash title="Terminal"
 kubectl describe pod shop-web-7c9d8b6f5d-8kzq2
@@ -50,13 +50,13 @@ Events:
   Warning  Failed     2m (x4 over 4m)    kubelet            Failed to pull image "nginx:1.72": not found
 ```
 
-Tag `1.72` salah ketik dari `1.27`. Untuk melihat event seluruh namespace secara berurutan:
+The tag `1.72` is a typo of `1.27`. To see the events of a whole namespace in order:
 
 ```bash title="Terminal"
 kubectl get events --sort-by=.lastTimestamp
 ```
 
-## 3. Log container
+## 3. Container logs
 
 ```bash title="Terminal"
 kubectl logs shop-api-5d9c8b7f6-2xk4p --previous
@@ -66,33 +66,33 @@ kubectl logs shop-api-5d9c8b7f6-2xk4p --previous
 Error: environment variable DATABASE_URL is required
 ```
 
-Untuk pod yang terus crash, log container saat ini sering masih kosong. Opsi `--previous` menampilkan log container yang baru saja mati, yang biasanya berisi penyebabnya. Opsi lain yang berguna: `-f` untuk mengikuti log, `--tail=50`, dan `-c <nama>` untuk memilih container kalau pod berisi lebih dari satu.
+For a pod that keeps crashing, the logs of the current container are often still empty. The option `--previous` shows the logs of the container that just died, which usually hold the cause. Other useful options: `-f` to follow the logs, `--tail=50`, and `-c <name>` to pick a container when the pod has more than one.
 
-## 4. Masuk ke dalam
+## 4. Going inside
 
-Kalau log nggak cukup, jalankan perintah langsung di container:
+If the logs aren't enough, run a command directly in the container:
 
 ```bash title="Terminal"
 kubectl exec -it shop-api-5d9c8b7f6-2xk4p -- sh
 ```
 
-Banyak image produksi nggak punya shell sama sekali. Untuk kasus itu, `kubectl debug` menempelkan container sementara berisi alat-alat ke pod yang sedang berjalan:
+Many production images have no shell at all. For those, `kubectl debug` attaches a temporary container full of tools to the running pod:
 
 ```bash title="Terminal"
 kubectl debug -it shop-api-5d9c8b7f6-2xk4p --image=busybox:1.37 --target=api
 ```
 
-## 5. Cek dari sisi jaringan
+## 5. Check the network side
 
-Kalau pod sehat tapi aplikasinya nggak bisa dijangkau, lanjutkan ke Service: cek endpoint-nya seperti di bab [Service](../../networking/service/), lalu tes dari pod lain dengan `wget` atau `curl` ke nama Service-nya.
+If the pod is healthy but the application can't be reached, move on to the Service: check its endpoints as in the chapter [Service](../../networking/service/), then test from another pod with `wget` or `curl` to the Service name.
 
-<Aside type="tip" title="Kalau dikerjakan AI agent">
-Minta agent menyertakan output `kubectl describe pod` (bagian `Events`) dan `kubectl logs --previous` sebelum ia mengusulkan perbaikan. Kalau ia mengusulkan menaikkan limit memori, cek dulu apakah `lastState.terminated.reason` memang `OOMKilled`.
+<Aside type="tip" title="If an AI agent does the work">
+Ask the agent to include the output of `kubectl describe pod` (the `Events` part) and `kubectl logs --previous` before it proposes a fix. If it suggests raising the memory limit, first check that `lastState.terminated.reason` really is `OOMKilled`.
 </Aside>
 
-## Ringkasan
+## Summary
 
-- Mulai dari `kubectl get pods`: kolom `STATUS` menunjukkan ke mana harus melihat.
-- `kubectl describe` dan bagian `Events` menjelaskan masalah penjadwalan dan pengunduhan image.
-- `kubectl logs --previous` menampilkan penyebab container yang terus crash.
-- `kubectl exec` dan `kubectl debug` dipakai untuk memeriksa dari dalam pod.
+- Start with `kubectl get pods`: the `STATUS` column shows where to look.
+- `kubectl describe` and the `Events` section explain scheduling and image pull problems.
+- `kubectl logs --previous` shows why a container keeps crashing.
+- `kubectl exec` and `kubectl debug` are for looking from inside the pod.

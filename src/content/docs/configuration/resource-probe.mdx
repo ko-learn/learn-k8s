@@ -1,15 +1,15 @@
 ---
-title: Resource dan Probe
-description: Requests dan limits untuk CPU dan memori, akibat melewati batas, serta liveness, readiness, dan startup probe untuk memberi tahu Kubernetes kondisi aplikasimu.
+title: "Resources and Probes"
+description: "Requests and limits for CPU and memory, what happens when a limit is crossed, and liveness, readiness, and startup probes that tell Kubernetes how your app is doing."
 sidebar:
   order: 2
 ---
 
 import { Aside } from '@astrojs/starlight/components';
 
-Kubernetes perlu tahu dua hal tentang aplikasimu: berapa banyak sumber daya yang ia butuhkan, dan apakah ia sedang sehat. Yang pertama diatur lewat requests dan limits, yang kedua lewat probe.
+Kubernetes needs to know two things about your application: how many resources it needs, and whether it is healthy. The first is set through requests and limits, the second through probes.
 
-## Requests dan limits
+## Requests and limits
 
 ```yaml title="resource.yaml"
 apiVersion: apps/v1
@@ -36,14 +36,14 @@ spec:
               memory: 256Mi
 ```
 
-- `requests`: jumlah yang dijamin. Scheduler cuma menaruh pod di node yang sisa kapasitasnya cukup untuk requests.
-- `limits`: batas atas. Container nggak boleh memakai lebih dari ini.
+- `requests`: the amount that is guaranteed. The scheduler only puts a pod on a node whose free capacity covers the requests.
+- `limits`: the upper bound. A container may not use more than this.
 
-Satuan CPU `100m` berarti 100 milicore, sepersepuluh core. Memori ditulis dalam `Mi` atau `Gi`.
+The CPU unit `100m` means 100 millicores, a tenth of a core. Memory is written in `Mi` or `Gi`.
 
-## Saat batas terlewati
+## When a limit is crossed
 
-CPU dan memori diperlakukan berbeda. Container yang mencoba memakai CPU melebihi limit cuma diperlambat. Container yang memakai memori melebihi limit langsung dimatikan:
+CPU and memory are treated differently. A container that tries to use more CPU than its limit is only slowed down. A container that uses more memory than its limit is killed on the spot:
 
 ```bash title="Terminal"
 kubectl get pod shop-api-6b8f9c7d4-qm2lx -o jsonpath='{.status.containerStatuses[0].lastState.terminated.reason}'
@@ -53,19 +53,19 @@ kubectl get pod shop-api-6b8f9c7d4-qm2lx -o jsonpath='{.status.containerStatuses
 OOMKilled
 ```
 
-Karena itu banyak tim mengisi limit memori tapi membiarkan limit CPU kosong, seperti contoh di atas. Aplikasi boleh memakai CPU yang sedang menganggur, tapi memori tetap dibatasi.
+That is why many teams set a memory limit but leave the CPU limit empty, as in the example above. The app may use idle CPU, but memory stays capped.
 
-Pod yang nggak menulis requests sama sekali dianggap paling rendah prioritasnya, dan jadi yang pertama dikeluarkan saat node kehabisan memori.
+A pod that sets no requests at all counts as the lowest priority, and is the first to be evicted when a node runs out of memory.
 
-## Probe
+## Probes
 
-Probe dijalankan kubelet secara berkala untuk mengecek container:
+The kubelet runs probes regularly to check a container:
 
-| Probe | Pertanyaannya | Kalau gagal |
+| Probe | The question | If it fails |
 |---|---|---|
-| `livenessProbe` | Apakah aplikasi masih hidup? | Container dimatikan dan dinyalakan ulang. |
-| `readinessProbe` | Apakah aplikasi siap menerima lalu lintas? | Pod dikeluarkan dari endpoint Service sampai lolos lagi. |
-| `startupProbe` | Apakah aplikasi sudah selesai menyala? | Probe lain ditahan dulu; kalau melewati batas, container dimatikan. |
+| `livenessProbe` | Is the app still alive? | The container is killed and started again. |
+| `readinessProbe` | Is the app ready to take traffic? | The pod is taken out of the Service endpoints until it passes again. |
+| `startupProbe` | Has the app finished starting? | The other probes wait. If the limit is passed, the container is killed. |
 
 ```yaml title="probe.yaml"
 readinessProbe:
@@ -87,15 +87,15 @@ startupProbe:
   periodSeconds: 2
 ```
 
-Dengan pengaturan `startupProbe` di atas, aplikasi punya waktu sampai 60 detik untuk menyala sebelum dianggap gagal. Selain `httpGet`, probe bisa memakai `tcpSocket` untuk mengecek port terbuka atau `exec` untuk menjalankan perintah.
+With the `startupProbe` settings above, the app has up to 60 seconds to start before it counts as failed. Besides `httpGet`, a probe can use `tcpSocket` to check that a port is open, or `exec` to run a command.
 
 <Aside type="caution">
-Liveness probe jangan ikut mengecek database atau layanan lain. Kalau database lambat, semua pod gagal liveness bersamaan dan dinyalakan ulang terus-menerus, yang justru memperparah masalah. Cek ketergantungan seperti itu di readiness probe.
+Don't let the liveness probe check the database or other services. If the database is slow, every pod fails liveness at the same time and gets restarted again and again, which makes the problem worse. Check dependencies like that in the readiness probe.
 </Aside>
 
-## Ringkasan
+## Summary
 
-- `requests` dipakai scheduler untuk memilih node, `limits` jadi batas atas pemakaian.
-- Melewati limit CPU membuat container diperlambat, melewati limit memori membuatnya mati dengan `OOMKilled`.
-- Readiness probe mengatur lalu lintas, liveness probe menyalakan ulang container yang macet.
-- Startup probe memberi waktu tambahan untuk aplikasi yang lambat menyala.
+- `requests` are used by the scheduler to choose a node, and `limits` are the upper bound on usage.
+- Crossing the CPU limit slows the container down, and crossing the memory limit kills it with `OOMKilled`.
+- The readiness probe controls traffic, and the liveness probe restarts a container that is stuck.
+- The startup probe gives extra time to an app that is slow to start.

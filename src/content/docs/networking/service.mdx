@@ -1,23 +1,23 @@
 ---
-title: Service
-description: Service sebagai alamat tetap untuk sekumpulan pod, jenis ClusterIP, NodePort, dan LoadBalancer, DNS di dalam cluster, serta cara mengecek pod mana yang jadi tujuan.
+title: "Service"
+description: "A Service as a fixed address for a group of pods, the ClusterIP, NodePort, and LoadBalancer types, DNS inside the cluster, and how to check which pods are the targets."
 sidebar:
   order: 1
 ---
 
 import { Aside } from '@astrojs/starlight/components';
 
-Pod datang dan pergi, dan alamat IP-nya berubah tiap kali dibuat ulang. Service memberi satu alamat dan nama yang tetap, lalu membagi lalu lintas ke pod-pod yang cocok dengan selector-nya.
+Pods come and go, and their IP addresses change every time they are recreated. A Service gives one fixed address and name, then spreads traffic across the pods that match its selector.
 
-## Membuat Service
+## Creating a Service
 
-Gambar berikut memperlihatkan Service yang memilih pod lewat label.
+The picture below shows a Service choosing pods through labels.
 
-![Service, label, dan pod](../../../assets/diagrams/service-routing.svg)
+![Service, labels, and pods](../../../assets/diagrams/service-routing.svg)
 
-Gambar: [Kubernetes Authors](https://github.com/kubernetes/website), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+Image: [Kubernetes Authors](https://github.com/kubernetes/website), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
-Service memilih pod lewat label. Kerangkanya bisa dibuat tanpa cluster:
+A Service picks pods through labels. Its skeleton can be made without a cluster:
 
 ```bash
 kubectl create service clusterip shop-web --tcp=80:8080 --dry-run=client -o yaml
@@ -43,7 +43,7 @@ status:
   loadBalancer: {}
 ```
 
-`--tcp=80:8080` berarti Service menerima di port 80 dan meneruskan ke port 8080 di pod. Kalau kamu membuat Service dari command line, selector-nya otomatis `app: <nama>`. Versi manifest yang dirapikan:
+`--tcp=80:8080` means the Service accepts on port 80 and forwards to port 8080 on the pod. When you make a Service from the command line, the selector is automatically `app: <name>`. The cleaned-up manifest version:
 
 ```yaml title="service.yaml"
 apiVersion: v1
@@ -58,21 +58,21 @@ spec:
       targetPort: 80
 ```
 
-Service ini meneruskan port 80 ke port 80 milik semua pod berlabel `app: shop-web`, misalnya pod dari Deployment di bab [Deployment](../../workloads/deployment/).
+This Service forwards port 80 to port 80 on all pods labeled `app: shop-web`, for example the pods of the Deployment in the chapter [Deployment](../../workloads/deployment/).
 
-## Jenis Service
+## Service types
 
-| Jenis | Bisa dijangkau dari | Dipakai untuk |
+| Type | Reachable from | Used for |
 |---|---|---|
-| `ClusterIP` | Dalam cluster saja | Komunikasi antar aplikasi. Ini jenis bawaan. |
-| `NodePort` | Port 30000 sampai 32767 di setiap node | Uji coba, atau di belakang load balancer milikmu sendiri. |
-| `LoadBalancer` | Alamat publik dari penyedia cloud | Membuka aplikasi ke internet di cloud. |
+| `ClusterIP` | Inside the cluster only | Communication between applications. This is the default type. |
+| `NodePort` | Ports 30000 to 32767 on every node | Testing, or sitting behind a load balancer of your own. |
+| `LoadBalancer` | A public address from the cloud provider | Opening an application to the internet in the cloud. |
 
-Di cluster kind, `LoadBalancer` nggak mendapat alamat publik karena nggak ada penyedia cloud, jadi statusnya `<pending>`. Untuk membuka aplikasi dari laptop, `kubectl port-forward service/shop-web 8080:80` sudah cukup.
+In a kind cluster, a `LoadBalancer` gets no public address because there is no cloud provider, so its status is `<pending>`. To open an application from the laptop, `kubectl port-forward service/shop-web 8080:80` is enough.
 
-## DNS di dalam cluster
+## DNS inside the cluster
 
-CoreDNS memberi nama untuk setiap Service dengan pola `<service>.<namespace>.svc.cluster.local`. Pod di namespace yang sama cukup memakai nama pendeknya:
+CoreDNS gives every Service a name in the pattern `<service>.<namespace>.svc.cluster.local`. A pod in the same namespace can just use the short name:
 
 ```bash title="Terminal"
 kubectl run test --rm -it --image=busybox:1.37 --restart=Never -- wget -qO- http://shop-web
@@ -87,11 +87,11 @@ kubectl run test --rm -it --image=busybox:1.37 --restart=Never -- wget -qO- http
 pod "test" deleted
 ```
 
-Dari namespace lain, pakai `shop-web.default` atau nama lengkapnya. Karena itu konfigurasi aplikasi biasanya cukup menulis `http://shop-api` atau `postgres:5432`, tanpa alamat IP.
+From another namespace, use `shop-web.default` or the full name. That is why application config usually only needs to say `http://shop-api` or `postgres:5432`, with no IP addresses.
 
-## Endpoint: pod mana yang dituju
+## Endpoints: which pods are targeted
 
-Service mencatat alamat pod yang cocok dengan selector-nya dan sedang siap menerima lalu lintas. Daftar itu bisa dilihat:
+A Service records the addresses of the pods that match its selector and are ready to take traffic. You can see that list:
 
 ```bash title="Terminal"
 kubectl get endpointslices -l kubernetes.io/service-name=shop-web
@@ -102,19 +102,19 @@ NAME             ADDRESSTYPE   PORTS   ENDPOINTS                           AGE
 shop-web-x7k2p   IPv4          80      10.244.0.6,10.244.0.7,10.244.0.8   3m
 ```
 
-Kalau kolom `ENDPOINTS` kosong, Service nggak menemukan pod sama sekali. Penyebab tersering: label di selector Service beda dengan label pod, atau pod-nya belum lolos readiness probe.
+If the `ENDPOINTS` column is empty, the Service found no pods at all. The most common causes: the label in the Service selector differs from the pod label, or the pod hasn't passed its readiness probe yet.
 
 <Aside type="caution">
-`port` milik Service dan `targetPort` milik pod sering tertukar. `targetPort` harus sama dengan port yang benar-benar dibuka program di dalam container. Kalau salah, endpoint tetap terisi tapi koneksi ditolak.
+The Service `port` and the pod `targetPort` often get mixed up. `targetPort` has to match the port the program inside the container really opens. If it is wrong, the endpoint is still filled in but connections are refused.
 </Aside>
 
-<Aside type="tip" title="Kalau dikerjakan AI agent">
-Setelah agent membuat Service, jalankan `kubectl get endpointslices -l kubernetes.io/service-name=<nama>` dan pastikan kolom `ENDPOINTS` berisi alamat pod. Lalu bandingkan `selector` di Service dengan output `kubectl get pods --show-labels`.
+<Aside type="tip" title="If an AI agent does the work">
+After an agent creates a Service, run `kubectl get endpointslices -l kubernetes.io/service-name=<name>` and make sure the `ENDPOINTS` column holds pod addresses. Then compare the `selector` in the Service with the output of `kubectl get pods --show-labels`.
 </Aside>
 
-## Ringkasan
+## Summary
 
-- Service memberi nama dan alamat tetap untuk sekumpulan pod yang dipilih lewat label.
-- `ClusterIP` untuk dalam cluster, `NodePort` membuka port di node, dan `LoadBalancer` meminta alamat publik dari cloud.
-- Pod bisa memanggil Service dengan nama, misalnya `http://shop-web`, berkat CoreDNS.
-- Endpoint yang kosong berarti selector nggak cocok dengan pod atau pod-nya belum siap.
+- A Service gives a fixed name and address to a group of pods chosen by label.
+- `ClusterIP` is for inside the cluster, `NodePort` opens a port on the node, and `LoadBalancer` asks the cloud for a public address.
+- A pod can call a Service by name, for example `http://shop-web`, thanks to CoreDNS.
+- Empty endpoints mean the selector doesn't match any pod, or the pods aren't ready.

@@ -1,17 +1,17 @@
 ---
-title: Keamanan Pod
-description: Membatasi apa yang bisa dilakukan container lewat securityContext, menerapkan Pod Security Standards per namespace, dan membatasi lalu lintas antar pod dengan NetworkPolicy.
+title: "Pod Security"
+description: "Limit what a container can do with securityContext, apply Pod Security Standards per namespace, and restrict traffic between pods with a NetworkPolicy."
 sidebar:
   order: 2
 ---
 
 import { Aside } from '@astrojs/starlight/components';
 
-RBAC membatasi siapa yang boleh mengubah cluster. Bab ini membahas sisi lainnya: kalau sebuah aplikasi berhasil dibobol, seberapa jauh penyerang bisa bergerak dari dalam container itu.
+RBAC limits who may change the cluster. This chapter covers the other side: if an application gets broken into, how far can an attacker move from inside that container.
 
 ## securityContext
 
-Secara bawaan, banyak image menjalankan program sebagai root. `securityContext` mengubah itu dan mencabut hak yang nggak dibutuhkan:
+By default, many images run their program as root. `securityContext` changes that and takes away rights that aren't needed:
 
 ```yaml title="secure-pod.yaml"
 apiVersion: v1
@@ -40,25 +40,25 @@ spec:
       emptyDir: {}
 ```
 
-| Pengaturan | Efeknya |
+| Setting | Effect |
 |---|---|
-| `runAsNonRoot: true` | Pod ditolak kalau image mencoba jalan sebagai root |
-| `allowPrivilegeEscalation: false` | Program nggak bisa menaikkan haknya sendiri, misalnya lewat `sudo` |
-| `readOnlyRootFilesystem: true` | Filesystem container nggak bisa ditulis; folder yang perlu ditulis diberi volume sendiri |
-| `capabilities.drop: ['ALL']` | Semua hak khusus kernel dicabut |
-| `seccompProfile: RuntimeDefault` | System call yang jarang dipakai dan berbahaya diblokir |
+| `runAsNonRoot: true` | The pod is rejected if the image tries to run as root |
+| `allowPrivilegeEscalation: false` | The program can't raise its own rights, for example through `sudo` |
+| `readOnlyRootFilesystem: true` | The container filesystem can't be written to. Folders that need writing get their own volume |
+| `capabilities.drop: ['ALL']` | All special kernel privileges are taken away |
+| `seccompProfile: RuntimeDefault` | Rarely used and dangerous system calls are blocked |
 
-Image `nginxinc/nginx-unprivileged` dipakai karena nginx biasa butuh root untuk listen di port 80. Versi ini listen di port 8080.
+The image `nginxinc/nginx-unprivileged` is used because ordinary nginx needs root to listen on port 80. This version listens on port 8080.
 
 ## Pod Security Standards
 
-Kubernetes menyediakan tiga tingkat aturan bawaan yang bisa diterapkan per namespace lewat label:
+Kubernetes ships three levels of built-in rules that can be applied per namespace through labels:
 
-| Tingkat | Isinya |
+| Level | What it holds |
 |---|---|
-| `privileged` | Tanpa batasan |
-| `baseline` | Melarang hal yang jelas berbahaya, seperti container privileged dan akses ke jaringan host |
-| `restricted` | Mewajibkan semua pengaturan di tabel sebelumnya |
+| `privileged` | No restrictions |
+| `baseline` | Forbids clearly dangerous things, like privileged containers and access to the host network |
+| `restricted` | Requires all the settings in the earlier table |
 
 ```bash title="Terminal"
 kubectl label namespace shop pod-security.kubernetes.io/enforce=restricted
@@ -70,11 +70,11 @@ namespace/shop labeled
 Error from server (Forbidden): pods "trial" is forbidden: violates PodSecurity "restricted:latest": allowPrivilegeEscalation != false (container "trial" must set securityContext.allowPrivilegeEscalation=false), unrestricted capabilities (container "trial" must set securityContext.capabilities.drop=["ALL"]), runAsNonRoot != true (pod or container "trial" must set securityContext.runAsNonRoot=true), seccompProfile (pod or container "trial" must set securityContext.seccompProfile.type to "RuntimeDefault" or "Localhost")
 ```
 
-Ganti `enforce` dengan `warn` untuk mencoba dulu: pod tetap dibuat, tapi kamu mendapat peringatan.
+Replace `enforce` with `warn` to try it first: the pod is still created, but you get a warning.
 
 ## NetworkPolicy
 
-Secara bawaan, semua pod bisa menghubungi semua pod lain. NetworkPolicy membatasinya. Pola yang umum: tolak semua lalu lintas masuk di namespace, lalu izinkan jalur yang perlu saja.
+By default, every pod can reach every other pod. A NetworkPolicy limits that. A common pattern: deny all incoming traffic in the namespace, then allow only the paths that are needed.
 
 ```yaml title="netpol.yaml"
 apiVersion: networking.k8s.io/v1
@@ -104,15 +104,15 @@ spec:
         - port: 5432
 ```
 
-Policy pertama memilih semua pod (`podSelector: {}`) tanpa aturan izin, jadi semua lalu lintas masuk ditolak. Policy kedua membuka port 5432 di pod database, cuma dari pod `shop-api`.
+The first policy selects all pods (`podSelector: {}`) with no allow rules, so all incoming traffic is denied. The second policy opens port 5432 on the database pod, only from `shop-api` pods.
 
 <Aside type="caution">
-NetworkPolicy cuma berjalan kalau plugin jaringan cluster mendukungnya, misalnya Calico atau Cilium. kindnet bawaan kind belum lama mendukungnya, sementara beberapa plugin lain mengabaikannya diam-diam. Selalu uji dengan mencoba koneksi yang seharusnya ditolak.
+A NetworkPolicy only works if the cluster's network plugin supports it, for example Calico or Cilium. The default kindnet in kind only recently began to support it, while some other plugins ignore it silently. Always test by trying a connection that should be refused.
 </Aside>
 
-## Ringkasan
+## Summary
 
-- `securityContext` menjalankan container tanpa root, dengan filesystem read-only dan hak kernel dicabut.
-- Pod Security Standards menolak pod yang nggak memenuhi tingkat `baseline` atau `restricted` di sebuah namespace.
-- NetworkPolicy membatasi pod mana yang boleh menghubungi pod lain.
-- Uji aturan keamanan dengan mencoba hal yang seharusnya ditolak.
+- `securityContext` runs a container without root, with a read-only filesystem and kernel privileges removed.
+- Pod Security Standards reject pods in a namespace that don't meet the `baseline` or `restricted` level.
+- A NetworkPolicy limits which pods may contact other pods.
+- Test security rules by trying something that should be refused.

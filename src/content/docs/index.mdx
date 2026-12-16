@@ -1,17 +1,17 @@
 ---
 title: Learn Kubernetes
-description: "Materi Kubernetes dalam bahasa Indonesia, dari pod pertama sampai deployment, service, ingress, konfigurasi, debugging, scaling, Kustomize, Helm, dan keamanan dasar."
+description: "Learn Kubernetes from your first pod to deployments, services, ingress, configuration, debugging, scaling, Kustomize, Helm, and basic security."
 template: splash
 hero:
-  tagline: "Belajar Kubernetes dari nol dalam bahasa Indonesia, memakai cluster lokal di laptopmu sendiri."
+  tagline: "Learn Kubernetes from zero on a local cluster running on your own laptop."
   image:
     file: ../../assets/hero.svg
     alt: ""
   actions:
-    - text: Mulai belajar
+    - text: Start learning
       link: getting-started/introduction/
       icon: right-arrow
-    - text: Langsung ke Deployment
+    - text: Jump to Deployment
       link: workloads/deployment/
       variant: minimal
 ---
@@ -19,32 +19,32 @@ hero:
 import { Icon } from '@astrojs/starlight/components';
 
 <div class="home-stats">
-	<div><strong>20</strong><span>bab pendek</span></div>
-	<div><strong>6</strong><span>bagian materi</span></div>
-	<div><strong>79</strong><span>blok kode untuk dicoba</span></div>
+	<div><strong>20</strong><span>short chapters</span></div>
+	<div><strong>6</strong><span>sections</span></div>
+	<div><strong>79</strong><span>code blocks to try</span></div>
 </div>
 
-## Isi materi
+## What is inside
 
 <div class="home-chapters">
 
 <section class="chap" data-section="getting-started" data-total="3">
 <img class="chap__art" src="sections/getting-started.svg" alt="" width="240" height="96" loading="lazy" />
 
-### Mulai
+### Getting started
 
-<p class="chap__desc">Kenapa Kubernetes dipakai, menyiapkan cluster lokal dengan kind, dan komponen yang ada di dalam sebuah cluster.</p>
-<p class="chap__meta">3 bab · sekitar 10 menit<em data-progress></em></p>
+<p class="chap__desc">Why Kubernetes is used, setting up a local cluster with kind, and the components inside a cluster.</p>
+<p class="chap__meta">3 chapters · about 10 min<em data-progress></em></p>
 
-<button type="button" class="chap__open" data-chap-open>Lihat 3 bab</button>
+<button type="button" class="chap__open" data-chap-open>View 3 chapters</button>
 
-<dialog class="chap__dialog" aria-label="Daftar bab Mulai">
-<form method="dialog" class="chap__dialog-head"><strong>Mulai</strong><button type="submit" aria-label="Tutup">&times;</button></form>
+<dialog class="chap__dialog" aria-label="Getting started chapters">
+<form method="dialog" class="chap__dialog-head"><strong>Getting started</strong><button type="submit" aria-label="Close">&times;</button></form>
 
 <ol class="chap__list">
-<li><a href="getting-started/introduction/" title="Masalah yang diselesaikan Kubernetes, cara kerjanya yang deklaratif, istilah dasar yang bakal sering muncul, dan kapan kamu sebenarnya belum butuh Kubernetes.">Pengenalan Kubernetes</a><small>3 mnt</small></li>
-<li><a href="getting-started/setup/" title="Memasang kubectl dan kind, membuat cluster Kubernetes lokal di laptop, dan memastikan kubectl berbicara dengan cluster yang benar.">Persiapan</a><small>2 mnt</small></li>
-<li><a href="getting-started/architecture/" title="Komponen control plane dan node, perjalanan sebuah manifest dari kubectl sampai container berjalan, dan cara melihat komponen itu di cluster kind.">Arsitektur Cluster</a><small>3 mnt</small></li>
+<li><a href="getting-started/introduction/" title="The problem Kubernetes solves, how its declarative approach works, the basic terms you will keep seeing, and when you don't need Kubernetes yet.">Introduction to Kubernetes</a><small>3 min</small></li>
+<li><a href="getting-started/setup/" title="Install kubectl and kind, create a local Kubernetes cluster on your laptop, and make sure kubectl is talking to the right cluster.">Setup</a><small>2 min</small></li>
+<li><a href="getting-started/architecture/" title="The control plane and node components, the journey of a manifest from kubectl to a running container, and how to look at those components in a kind cluster.">Cluster Architecture</a><small>3 min</small></li>
 </ol>
 
 </dialog>
@@ -54,22 +54,22 @@ import { Icon } from '@astrojs/starlight/components';
 <section class="chap" data-section="workloads" data-total="5">
 <img class="chap__art" src="sections/workloads.svg" alt="" width="240" height="96" loading="lazy" />
 
-### Workload
+### Workloads
 
-<p class="chap__desc">Pod, Deployment, label dan namespace, serta Job dan CronJob untuk pekerjaan yang punya akhir.</p>
-<p class="chap__meta">5 bab · sekitar 13 menit<em data-progress></em></p>
+<p class="chap__desc">Pods, Deployments, labels and namespaces, plus Jobs and CronJobs for work that has an end.</p>
+<p class="chap__meta">5 chapters · about 13 min<em data-progress></em></p>
 
-<button type="button" class="chap__open" data-chap-open>Lihat 5 bab</button>
+<button type="button" class="chap__open" data-chap-open>View 5 chapters</button>
 
-<dialog class="chap__dialog" aria-label="Daftar bab Workload">
-<form method="dialog" class="chap__dialog-head"><strong>Workload</strong><button type="submit" aria-label="Tutup">&times;</button></form>
+<dialog class="chap__dialog" aria-label="Workloads chapters">
+<form method="dialog" class="chap__dialog-head"><strong>Workloads</strong><button type="submit" aria-label="Close">&times;</button></form>
 
 <ol class="chap__list">
-<li><a href="workloads/pod/" title="Pod sebagai unit terkecil di Kubernetes, isi manifest sebuah pod, siklus hidupnya, dan kenapa kamu jarang membuat pod secara langsung.">Pod</a><small>3 mnt</small></li>
-<li><a href="workloads/deployment/" title="Deployment dan ReplicaSet, menjaga jumlah replika, rolling update ke versi baru, memantau rollout, dan kembali ke versi sebelumnya.">Deployment</a><small>2 mnt</small></li>
-<li><a href="workloads/label-namespace/" title="Label dan selector untuk mengelompokkan objek, annotation untuk catatan tambahan, dan namespace untuk membagi cluster jadi ruang-ruang terpisah.">Label dan Namespace</a><small>2 mnt</small></li>
-<li><a href="workloads/job-cronjob/" title="Menjalankan tugas yang punya titik selesai dengan Job, mengatur percobaan ulang, dan menjadwalkan tugas berkala dengan CronJob.">Job dan CronJob</a><small>2 mnt</small></li>
-<li><a href="workloads/statefulset-daemonset/" title="Memilih controller yang tepat untuk beban kerja yang bukan aplikasi tanpa keadaan biasa, yaitu StatefulSet untuk database dengan identitas tetap dan DaemonSet untuk agen yang harus ada di setiap node.">StatefulSet dan DaemonSet</a><small>3 mnt</small></li>
+<li><a href="workloads/pod/" title="The pod as the smallest unit in Kubernetes, what a pod manifest holds, its lifecycle, and why you rarely create pods directly.">Pod</a><small>3 min</small></li>
+<li><a href="workloads/deployment/" title="Deployments and ReplicaSets, keeping the number of replicas, rolling updates to a new version, watching a rollout, and going back to the previous version.">Deployment</a><small>2 min</small></li>
+<li><a href="workloads/label-namespace/" title="Labels and selectors for grouping objects, annotations for extra notes, and namespaces for splitting a cluster into separate spaces.">Labels and Namespaces</a><small>2 min</small></li>
+<li><a href="workloads/job-cronjob/" title="Run tasks that have an end with a Job, control retries, and schedule recurring tasks with a CronJob.">Jobs and CronJobs</a><small>2 min</small></li>
+<li><a href="workloads/statefulset-daemonset/" title="Choose the right controller for workloads that aren't ordinary stateless apps: a StatefulSet for databases with a fixed identity and a DaemonSet for agents that must run on every node.">StatefulSet and DaemonSet</a><small>3 min</small></li>
 </ol>
 
 </dialog>
@@ -79,19 +79,19 @@ import { Icon } from '@astrojs/starlight/components';
 <section class="chap" data-section="networking" data-total="2">
 <img class="chap__art" src="sections/networking.svg" alt="" width="240" height="96" loading="lazy" />
 
-### Jaringan
+### Networking
 
-<p class="chap__desc">Service yang memberi alamat tetap ke sekumpulan pod, dan Ingress yang membuka aplikasi ke luar cluster.</p>
-<p class="chap__meta">2 bab · sekitar 5 menit<em data-progress></em></p>
+<p class="chap__desc">Services that give a fixed address to a group of pods, and Ingress that opens applications to the outside.</p>
+<p class="chap__meta">2 chapters · about 5 min<em data-progress></em></p>
 
-<button type="button" class="chap__open" data-chap-open>Lihat 2 bab</button>
+<button type="button" class="chap__open" data-chap-open>View 2 chapters</button>
 
-<dialog class="chap__dialog" aria-label="Daftar bab Jaringan">
-<form method="dialog" class="chap__dialog-head"><strong>Jaringan</strong><button type="submit" aria-label="Tutup">&times;</button></form>
+<dialog class="chap__dialog" aria-label="Networking chapters">
+<form method="dialog" class="chap__dialog-head"><strong>Networking</strong><button type="submit" aria-label="Close">&times;</button></form>
 
 <ol class="chap__list">
-<li><a href="networking/service/" title="Service sebagai alamat tetap untuk sekumpulan pod, jenis ClusterIP, NodePort, dan LoadBalancer, DNS di dalam cluster, serta cara mengecek pod mana yang jadi tujuan.">Service</a><small>2 mnt</small></li>
-<li><a href="networking/ingress/" title="Ingress untuk mengarahkan lalu lintas HTTP dari luar cluster ke beberapa Service berdasarkan host dan path, peran Ingress controller, dan TLS.">Ingress</a><small>2 mnt</small></li>
+<li><a href="networking/service/" title="A Service as a fixed address for a group of pods, the ClusterIP, NodePort, and LoadBalancer types, DNS inside the cluster, and how to check which pods are the targets.">Service</a><small>2 min</small></li>
+<li><a href="networking/ingress/" title="Use Ingress to route HTTP traffic from outside the cluster to several Services by host and path, what an Ingress controller does, and TLS.">Ingress</a><small>2 min</small></li>
 </ol>
 
 </dialog>
@@ -101,20 +101,20 @@ import { Icon } from '@astrojs/starlight/components';
 <section class="chap" data-section="configuration" data-total="3">
 <img class="chap__art" src="sections/configuration.svg" alt="" width="240" height="96" loading="lazy" />
 
-### Konfigurasi
+### Configuration
 
-<p class="chap__desc">ConfigMap dan Secret, batas CPU dan memori, probe kesehatan, dan penyimpanan lewat volume.</p>
-<p class="chap__meta">3 bab · sekitar 5 menit<em data-progress></em></p>
+<p class="chap__desc">ConfigMaps and Secrets, CPU and memory limits, health probes, and storage through volumes.</p>
+<p class="chap__meta">3 chapters · about 5 min<em data-progress></em></p>
 
-<button type="button" class="chap__open" data-chap-open>Lihat 3 bab</button>
+<button type="button" class="chap__open" data-chap-open>View 3 chapters</button>
 
-<dialog class="chap__dialog" aria-label="Daftar bab Konfigurasi">
-<form method="dialog" class="chap__dialog-head"><strong>Konfigurasi</strong><button type="submit" aria-label="Tutup">&times;</button></form>
+<dialog class="chap__dialog" aria-label="Configuration chapters">
+<form method="dialog" class="chap__dialog-head"><strong>Configuration</strong><button type="submit" aria-label="Close">&times;</button></form>
 
 <ol class="chap__list">
-<li><a href="configuration/configmap-secret/" title="Memisahkan konfigurasi dari image dengan ConfigMap dan Secret, memakainya sebagai environment variable atau file, dan batas keamanan Secret.">ConfigMap dan Secret</a><small>2 mnt</small></li>
-<li><a href="configuration/resource-probe/" title="Requests dan limits untuk CPU dan memori, akibat melewati batas, serta liveness, readiness, dan startup probe untuk memberi tahu Kubernetes kondisi aplikasimu.">Resource dan Probe</a><small>2 mnt</small></li>
-<li><a href="configuration/volume/" title="Kenapa file di container hilang saat pod dibuat ulang, volume sementara emptyDir, penyimpanan permanen dengan PersistentVolumeClaim, dan StatefulSet untuk aplikasi seperti database.">Volume</a><small>2 mnt</small></li>
+<li><a href="configuration/configmap-secret/" title="Keep configuration out of the image with ConfigMap and Secret, use them as environment variables or files, and know what a Secret does and doesn't protect.">ConfigMap and Secret</a><small>2 min</small></li>
+<li><a href="configuration/resource-probe/" title="Requests and limits for CPU and memory, what happens when a limit is crossed, and liveness, readiness, and startup probes that tell Kubernetes how your app is doing.">Resources and Probes</a><small>2 min</small></li>
+<li><a href="configuration/volume/" title="Why files in a container disappear when a pod is recreated, temporary emptyDir volumes, permanent storage with a PersistentVolumeClaim, and StatefulSets for apps like databases.">Volumes</a><small>2 min</small></li>
 </ol>
 
 </dialog>
@@ -124,22 +124,22 @@ import { Icon } from '@astrojs/starlight/components';
 <section class="chap" data-section="operations" data-total="5">
 <img class="chap__art" src="sections/operations.svg" alt="" width="240" height="96" loading="lazy" />
 
-### Operasional
+### Operations
 
-<p class="chap__desc">Mencari tahu kenapa pod bermasalah, scaling otomatis, mengelola manifest dengan Kustomize, dan memasang aplikasi dengan Helm.</p>
-<p class="chap__meta">5 bab · sekitar 13 menit<em data-progress></em></p>
+<p class="chap__desc">Finding out why a pod has problems, automatic scaling, managing manifests with Kustomize, and installing applications with Helm.</p>
+<p class="chap__meta">5 chapters · about 13 min<em data-progress></em></p>
 
-<button type="button" class="chap__open" data-chap-open>Lihat 5 bab</button>
+<button type="button" class="chap__open" data-chap-open>View 5 chapters</button>
 
-<dialog class="chap__dialog" aria-label="Daftar bab Operasional">
-<form method="dialog" class="chap__dialog-head"><strong>Operasional</strong><button type="submit" aria-label="Tutup">&times;</button></form>
+<dialog class="chap__dialog" aria-label="Operations chapters">
+<form method="dialog" class="chap__dialog-head"><strong>Operations</strong><button type="submit" aria-label="Close">&times;</button></form>
 
 <ol class="chap__list">
-<li><a href="operations/debugging/" title="Urutan langkah saat pod bermasalah, arti status yang sering muncul seperti ImagePullBackOff dan CrashLoopBackOff, serta perintah describe, logs, events, dan exec.">Debugging</a><small>2 mnt</small></li>
-<li><a href="operations/scaling/" title="Menambah dan mengurangi replika secara manual, HorizontalPodAutoscaler yang mengatur jumlah pod berdasarkan pemakaian CPU, dan PodDisruptionBudget saat node dirawat.">Scaling</a><small>2 mnt</small></li>
-<li><a href="operations/kustomize/" title="Mengelola manifest untuk beberapa lingkungan dengan base dan overlay, mengganti image, replika, dan namespace tanpa menyalin YAML, memakai Kustomize bawaan kubectl.">Kustomize</a><small>2 mnt</small></li>
-<li><a href="operations/helm/" title="Helm sebagai package manager Kubernetes, chart, values, dan release, cara memasang dan memperbarui aplikasi, melihat hasil render sebelum dipasang, dan rollback.">Helm</a><small>2 mnt</small></li>
-<li><a href="operations/rollouts-rollbacks/" title="Memantau pembaruan bertahap Deployment, membaca riwayat revisi, membatalkan rilis yang bermasalah dengan rollback, dan mengatur strategi supaya pembaruan nggak menjatuhkan layanan.">Rollout dan Rollback</a><small>3 mnt</small></li>
+<li><a href="operations/debugging/" title="The order of steps when a pod has a problem, what common statuses like ImagePullBackOff and CrashLoopBackOff mean, and the describe, logs, events, and exec commands.">Debugging</a><small>2 min</small></li>
+<li><a href="operations/scaling/" title="Add and remove replicas by hand, let a HorizontalPodAutoscaler set the number of pods from CPU usage, and use a PodDisruptionBudget while nodes are being maintained.">Scaling</a><small>2 min</small></li>
+<li><a href="operations/kustomize/" title="Manage manifests for several environments with a base and overlays, change the image, replicas, and namespace without copying YAML, using the Kustomize built into kubectl.">Kustomize</a><small>2 min</small></li>
+<li><a href="operations/helm/" title="Helm as the Kubernetes package manager: charts, values, and releases, how to install and upgrade an application, preview the rendered result, and roll back.">Helm</a><small>2 min</small></li>
+<li><a href="operations/rollouts-rollbacks/" title="Watch a Deployment update step by step, read the revision history, undo a bad release with a rollback, and set the strategy so an update doesn't take the service down.">Rollouts and Rollbacks</a><small>3 min</small></li>
 </ol>
 
 </dialog>
@@ -149,19 +149,19 @@ import { Icon } from '@astrojs/starlight/components';
 <section class="chap" data-section="security" data-total="2">
 <img class="chap__art" src="sections/security.svg" alt="" width="240" height="96" loading="lazy" />
 
-### Keamanan
+### Security
 
-<p class="chap__desc">RBAC dan service account, membatasi hak container, dan network policy.</p>
-<p class="chap__meta">2 bab · sekitar 5 menit<em data-progress></em></p>
+<p class="chap__desc">RBAC and service accounts, limiting what containers can do, and network policies.</p>
+<p class="chap__meta">2 chapters · about 5 min<em data-progress></em></p>
 
-<button type="button" class="chap__open" data-chap-open>Lihat 2 bab</button>
+<button type="button" class="chap__open" data-chap-open>View 2 chapters</button>
 
-<dialog class="chap__dialog" aria-label="Daftar bab Keamanan">
-<form method="dialog" class="chap__dialog-head"><strong>Keamanan</strong><button type="submit" aria-label="Tutup">&times;</button></form>
+<dialog class="chap__dialog" aria-label="Security chapters">
+<form method="dialog" class="chap__dialog-head"><strong>Security</strong><button type="submit" aria-label="Close">&times;</button></form>
 
 <ol class="chap__list">
-<li><a href="security/rbac/" title="Mengatur siapa boleh melakukan apa di cluster dengan Role, ClusterRole, RoleBinding, dan ServiceAccount, serta cara mengecek izin dengan kubectl auth can-i.">RBAC</a><small>2 mnt</small></li>
-<li><a href="security/pod-security/" title="Membatasi apa yang bisa dilakukan container lewat securityContext, menerapkan Pod Security Standards per namespace, dan membatasi lalu lintas antar pod dengan NetworkPolicy.">Keamanan Pod</a><small>2 mnt</small></li>
+<li><a href="security/rbac/" title="Control who can do what in a cluster with Roles, ClusterRoles, RoleBindings, and ServiceAccounts, and check permissions with kubectl auth can-i.">RBAC</a><small>2 min</small></li>
+<li><a href="security/pod-security/" title="Limit what a container can do with securityContext, apply Pod Security Standards per namespace, and restrict traffic between pods with a NetworkPolicy.">Pod Security</a><small>2 min</small></li>
 </ol>
 
 </dialog>
@@ -174,11 +174,11 @@ import { Icon } from '@astrojs/starlight/components';
 
 <div class="home-sample__text">
 
-## Seperti ini isi babnya
+## What a chapter looks like
 
-Tiap bab berisi contoh yang bisa dijalankan, lengkap dengan output.
+Every chapter has examples you can run, with their output.
 
-<a class="sample-link" href="configuration/configmap-secret/">Dari bab ConfigMap dan Secret</a>
+<a class="sample-link" href="configuration/configmap-secret/">From the chapter ConfigMap and Secret</a>
 
 </div>
 
@@ -186,53 +186,53 @@ Tiap bab berisi contoh yang bisa dijalankan, lengkap dengan output.
 
 </div>
 
-## Cocok untuk siapa
+## Who this is for
 
 <div class="fit">
-<div><Icon name="open-book" /><strong>Cocok untuk</strong><ul><li>Developer yang aplikasinya jalan di Kubernetes</li><li>Yang bingung pod, Deployment, dan Service</li><li>Yang perlu membaca dan mengubah YAML</li></ul></div>
-<div><Icon name="setting" /><strong>Perlu disiapkan</strong><ul><li>Terminal</li><li>Docker, kind, dan kubectl</li><li>Konsep container membantu</li></ul></div>
-<div><Icon name="approve-check" /><strong>Setelah selesai</strong><ul><li>Paham arsitektur cluster</li><li>Menjalankan dan mengekspos aplikasi</li><li>Mengelola konfigurasi dan akses</li></ul></div>
+<div><Icon name="open-book" /><strong>Good for</strong><ul><li>Developers whose apps run on Kubernetes</li><li>Anyone confused by pods, Deployments, and Services</li><li>Anyone who has to read and change YAML</li></ul></div>
+<div><Icon name="setting" /><strong>What you need</strong><ul><li>A terminal</li><li>Docker, kind, and kubectl</li><li>Knowing containers helps</li></ul></div>
+<div><Icon name="approve-check" /><strong>When you finish</strong><ul><li>Understand cluster architecture</li><li>Run and expose an application</li><li>Manage configuration and access</li></ul></div>
 </div>
 
-## Jalur belajar
+## Learning path
 
 <ol class="path">
-<li><strong>Mulai</strong><span><a href="getting-started/introduction/">Pengenalan</a><a href="getting-started/setup/">Persiapan</a></span></li>
-<li><strong>Mulai</strong><span><a href="getting-started/architecture/">Arsitektur</a><a href="workloads/pod/">Pod</a><a href="workloads/deployment/">Deployment</a></span></li>
-<li><strong>Jaringan</strong><span><a href="networking/service/">Service</a><a href="networking/ingress/">Ingress</a></span></li>
-<li><strong>Konfigurasi</strong><span><a href="configuration/configmap-secret/">ConfigMap dan Secret</a><a href="configuration/resource-probe/">Resource dan Probe</a></span></li>
-<li><strong>Operasional</strong><span><a href="operations/debugging/">Debugging</a><a href="operations/scaling/">Scaling</a><a href="security/rbac/">RBAC</a></span></li>
+<li><strong>Getting started</strong><span><a href="getting-started/introduction/">Introduction to Kubernetes</a><a href="getting-started/setup/">Setup</a></span></li>
+<li><strong>Getting started</strong><span><a href="getting-started/architecture/">Cluster Architecture</a><a href="workloads/pod/">Pod</a><a href="workloads/deployment/">Deployment</a></span></li>
+<li><strong>Networking</strong><span><a href="networking/service/">Service</a><a href="networking/ingress/">Ingress</a></span></li>
+<li><strong>Configuration</strong><span><a href="configuration/configmap-secret/">ConfigMap and Secret</a><a href="configuration/resource-probe/">Resources and Probes</a></span></li>
+<li><strong>Operations</strong><span><a href="operations/debugging/">Debugging</a><a href="operations/scaling/">Scaling</a><a href="security/rbac/">RBAC</a></span></li>
 </ol>
 
-## Cara belajar di sini
+## How learning works here
 
 <div class="how">
-<div><Icon name="document" /><strong>Bab pendek</strong><span>Rata-rata 3 menit per bab</span></div>
-<div><Icon name="laptop" /><strong>Bisa dicoba</strong><span>Contoh jalan di komputermu</span></div>
-<div><Icon name="approve-check" /><strong>Output dicek</strong><span>Cocokkan hasil baris demi baris</span></div>
-<div><Icon name="star" /><strong>Progres tersimpan</strong><span>Centang bab di browsermu</span></div>
+<div><Icon name="document" /><strong>Short chapters</strong><span>About 3 minutes each</span></div>
+<div><Icon name="laptop" /><strong>Runnable</strong><span>Examples run on your computer</span></div>
+<div><Icon name="approve-check" /><strong>Output checked</strong><span>Compare results line by line</span></div>
+<div><Icon name="star" /><strong>Progress saved</strong><span>Finished chapters get a tick in your browser</span></div>
 </div>
 
-## Pertanyaan umum
+## FAQ
 
 <div class="faq">
 <details>
-<summary>Perlu cluster di cloud?</summary>
-<p>Belum perlu. Latihan memakai cluster lokal.</p>
+<summary>Do I need a cluster in the cloud?</summary>
+<p>Not yet. The practice uses a local cluster.</p>
 </details>
 <details>
-<summary>Harus paham Docker dulu?</summary>
-<p>Sebaiknya tahu konsep container dan image.</p>
+<summary>Do I need to know Docker first?</summary>
+<p>It helps to know what containers and images are.</p>
 </details>
 <details>
-<summary>Kenapa banyak YAML?</summary>
-<p>Kubernetes bekerja lewat manifest YAML. Tiap manifest pendek dan dijelaskan.</p>
+<summary>Why so much YAML?</summary>
+<p>Kubernetes works through YAML manifests. Each manifest is short and explained.</p>
 </details>
 </div>
 
 <div class="cta">
-<div><strong>Mulai dari bab 1</strong><span>Pengenalan Kubernetes</span></div>
-<a href="getting-started/introduction/">Buka bab</a>
+<div><strong>Start with chapter 1</strong><span>Introduction to Kubernetes</span></div>
+<a href="getting-started/introduction/">Open chapter</a>
 </div>
 
-<p class="credit"><small>Ilustrasi: <a href="https://github.com/cncf/artwork/tree/main/other/phippy-and-friends">Phippy and Friends</a> (CNCF, CC BY 4.0) dan <a href="https://github.com/kubernetes/community/tree/master/icons">ikon Kubernetes</a> (CC BY 4.0).</small></p>
+<p class="credit"><small>Illustrations: <a href="https://github.com/cncf/artwork/tree/main/other/phippy-and-friends">Phippy and Friends</a> (CNCF, CC BY 4.0) and <a href="https://github.com/kubernetes/community/tree/master/icons">Kubernetes icons</a> (CC BY 4.0).</small></p>

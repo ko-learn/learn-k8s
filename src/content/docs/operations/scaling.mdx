@@ -1,15 +1,15 @@
 ---
-title: Scaling
-description: Menambah dan mengurangi replika secara manual, HorizontalPodAutoscaler yang mengatur jumlah pod berdasarkan pemakaian CPU, dan PodDisruptionBudget saat node dirawat.
+title: "Scaling"
+description: "Add and remove replicas by hand, let a HorizontalPodAutoscaler set the number of pods from CPU usage, and use a PodDisruptionBudget while nodes are being maintained."
 sidebar:
   order: 2
 ---
 
 import { Aside } from '@astrojs/starlight/components';
 
-Jumlah pengunjung toko online di jam makan siang bisa sepuluh kali lipat dibanding tengah malam. Kubernetes bisa menambah dan mengurangi pod sesuai beban, secara manual atau otomatis.
+The number of visitors to an online shop at lunchtime can be ten times what it is at midnight. Kubernetes can add and remove pods to match the load, by hand or automatically.
 
-## Scaling manual
+## Manual scaling
 
 ```bash title="Terminal"
 kubectl scale deployment/shop-web --replicas=5
@@ -22,17 +22,17 @@ NAME       READY   UP-TO-DATE   AVAILABLE   AGE
 shop-web   5/5     5            5           12m
 ```
 
-Scaling manual cocok untuk kebutuhan yang kamu tahu waktunya, misalnya menambah pod sebelum kampanye diskon dimulai, lalu menurunkannya lagi setelah selesai. Perintah ini mengubah `replicas` langsung di cluster. Kalau manifest di Git masih menulis `replicas: 3`, penerapan berikutnya mengembalikannya ke tiga. Untuk perubahan permanen, ubah manifest-nya.
+Manual scaling suits needs where you know the timing, for example adding pods before a discount campaign starts, then lowering them again afterward. This command changes `replicas` directly in the cluster. If the manifest in Git still says `replicas: 3`, the next apply puts it back to three. For a permanent change, edit the manifest.
 
 ## HorizontalPodAutoscaler
 
-Gambar berikut memperlihatkan HPA menambah dan mengurangi replika mengikuti beban.
+The picture below shows the HPA adding and removing replicas as the load changes.
 
 ![Horizontal Pod Autoscaler](../../../assets/diagrams/hpa-flow.svg)
 
-Gambar: [Kubernetes Authors](https://github.com/kubernetes/website), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+Image: [Kubernetes Authors](https://github.com/kubernetes/website), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
-HorizontalPodAutoscaler (HPA) mengatur jumlah replika otomatis berdasarkan metrik, biasanya pemakaian CPU:
+The HorizontalPodAutoscaler (HPA) sets the number of replicas automatically from a metric, usually CPU usage:
 
 ```yaml title="hpa.yaml"
 apiVersion: autoscaling/v2
@@ -55,11 +55,11 @@ spec:
           averageUtilization: 70
 ```
 
-Target 70% dihitung terhadap `requests` CPU, bukan terhadap kapasitas node. Jadi HPA cuma bekerja kalau container menulis `requests.cpu`, seperti di bab [Resource dan Probe](../../configuration/resource-probe/).
+The 70% target is measured against the CPU `requests`, not against the capacity of the node. So the HPA only works if the container sets `requests.cpu`, as in the chapter [Resources and Probes](../../configuration/resource-probe/).
 
-## Cara HPA menghitung
+## How the HPA calculates
 
-HPA membandingkan pemakaian rata-rata dengan target, lalu menghitung jumlah replika baru. Rumusnya: replika baru sama dengan replika sekarang dikali pemakaian dibagi target, dibulatkan ke atas.
+The HPA compares the average usage with the target, then works out a new number of replicas. The formula: new replicas equal the current replicas times usage divided by target, rounded up.
 
 ```js
 function newReplicas(current, usage, target, min, max) {
@@ -80,9 +80,9 @@ console.log('2 pods, CPU 10% :', newReplicas(2, 10, 70, 2, 10));
 2 pods, CPU 10% : 2
 ```
 
-Contoh keempat menunjukkan batas bawah: hitungannya menghasilkan satu pod, tapi `minReplicas` menahannya di dua. Contoh ketiga kena batas atas, jadi 23 pod hasil hitungan dipotong ke sepuluh. Hasilnya selalu dijaga di antara `minReplicas` dan `maxReplicas`. Untuk mencegah naik-turun terlalu cepat, HPA menunggu sekitar lima menit sebelum mengurangi pod.
+The fourth example shows the lower limit: the calculation gives one pod, but `minReplicas` holds it at two. The third example hits the upper limit, so the 23 pods from the calculation are cut to ten. The result is always kept between `minReplicas` and `maxReplicas`. To stop it from going up and down too fast, the HPA waits about five minutes before removing pods.
 
-HPA butuh metrics-server untuk membaca pemakaian CPU. Di kind, metrics-server belum terpasang, jadi `kubectl get hpa` menampilkan target `<unknown>` sampai kamu memasangnya.
+The HPA needs metrics-server to read CPU usage. In kind, metrics-server isn't installed, so `kubectl get hpa` shows the target as `<unknown>` until you install it.
 
 ```bash title="Terminal"
 kubectl get hpa
@@ -95,7 +95,7 @@ shop-web   Deployment/shop-web   cpu: 23%/70%   2         10        2          5
 
 ## PodDisruptionBudget
 
-Saat node dirawat atau diganti, pod di dalamnya dipindahkan. PodDisruptionBudget (PDB) menjaga supaya pemindahan itu nggak menurunkan jumlah pod di bawah batas:
+When a node is maintained or replaced, the pods on it are moved. A PodDisruptionBudget (PDB) makes sure that move doesn't push the number of pods below a limit:
 
 ```yaml title="pdb.yaml"
 apiVersion: policy/v1
@@ -109,15 +109,15 @@ spec:
       app: shop-web
 ```
 
-Dengan PDB ini, `kubectl drain` menunggu pod baru siap di node lain sebelum memindahkan pod berikutnya, sehingga minimal dua pod `shop-web` selalu melayani.
+With this PDB, `kubectl drain` waits for a new pod to be ready on another node before moving the next pod, so at least two `shop-web` pods are always serving.
 
 <Aside type="caution">
-Jangan isi `replicas` di manifest Deployment yang dikelola HPA. Setiap kali manifest diterapkan, jumlah pod dipaksa kembali ke angka itu sebelum HPA menyesuaikannya lagi.
+Don't set `replicas` in the manifest of a Deployment that an HPA manages. Every time the manifest is applied, the number of pods is forced back to that value before the HPA adjusts it again.
 </Aside>
 
-## Ringkasan
+## Summary
 
-- `kubectl scale` mengubah jumlah replika langsung, tapi manifest tetap jadi sumber kebenaran.
-- HPA menghitung replika dari pemakaian dibanding target, dalam batas `minReplicas` dan `maxReplicas`.
-- HPA butuh `requests.cpu` di container dan metrics-server di cluster.
-- PodDisruptionBudget menjaga jumlah pod minimal saat node dirawat.
+- `kubectl scale` changes the number of replicas directly, but the manifest stays the source of truth.
+- The HPA works out replicas from usage compared with the target, within `minReplicas` and `maxReplicas`.
+- The HPA needs `requests.cpu` on the container and metrics-server in the cluster.
+- A PodDisruptionBudget keeps a minimum number of pods up while nodes are maintained.

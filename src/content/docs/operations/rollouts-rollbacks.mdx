@@ -1,36 +1,36 @@
 ---
-title: Rollout dan Rollback
-description: Memantau pembaruan bertahap Deployment, membaca riwayat revisi, membatalkan rilis yang bermasalah dengan rollback, dan mengatur strategi supaya pembaruan nggak menjatuhkan layanan.
+title: "Rollouts and Rollbacks"
+description: "Watch a Deployment update step by step, read the revision history, undo a bad release with a rollback, and set the strategy so an update doesn't take the service down."
 sidebar:
   order: 5
 ---
 
 import { Aside } from '@astrojs/starlight/components';
 
-Mengganti versi aplikasi yang sedang melayani pengguna ialah momen paling berisiko. Kubernetes membuatnya lebih aman dengan pembaruan bertahap: Pod baru dinyalakan sedikit demi sedikit sementara yang lama dimatikan, dan kamu bisa mundur kalau ada yang salah.
+Changing the version of an application that is serving users is the riskiest moment. Kubernetes makes it safer with gradual updates: new Pods are started a few at a time while the old ones are stopped, and you can go back if something goes wrong.
 
-## Memicu rollout
+## Triggering a rollout
 
-Setiap perubahan pada template Pod, seperti mengganti image, memicu rollout baru. Cara paling umum: ubah image lalu pantau.
+Any change to the Pod template, such as changing the image, triggers a new rollout. The most common way: change the image, then watch.
 
 ```bash title="kubectl"
-kubectl set image deployment/toko-api api=toko-api:1.5.0
-kubectl rollout status deployment/toko-api
+kubectl set image deployment/shop-api api=shop-api:1.5.0
+kubectl rollout status deployment/shop-api
 ```
 
 ```text title="Output"
-Waiting for deployment "toko-api" rollout to finish: 1 out of 3 new replicas have been updated...
-Waiting for deployment "toko-api" rollout to finish: 2 out of 3 new replicas have been updated...
-deployment "toko-api" successfully rolled out
+Waiting for deployment "shop-api" rollout to finish: 1 out of 3 new replicas have been updated...
+Waiting for deployment "shop-api" rollout to finish: 2 out of 3 new replicas have been updated...
+deployment "shop-api" successfully rolled out
 ```
 
-Pesan itu menunjukkan Pod baru menggantikan yang lama satu per satu. Selama itu layanan tetap melayani, karena sebagian Pod lama masih hidup.
+That message shows new Pods replacing the old ones one by one. The service keeps serving the whole time, because some of the old Pods are still alive.
 
-## Strategi pembaruan
+## Update strategy
 
-Kecepatan dan keamanan diatur lewat `maxSurge` dan `maxUnavailable`. `maxSurge` ialah berapa Pod ekstra boleh dibuat di atas jumlah yang diinginkan, dan `maxUnavailable` ialah berapa Pod boleh nggak tersedia selama pembaruan.
+Speed and safety are set through `maxSurge` and `maxUnavailable`. `maxSurge` is how many extra Pods may be created above the wanted number, and `maxUnavailable` is how many Pods may be unavailable during the update.
 
-![Alur rolling update](../../../assets/diagrams/rollout-flow.svg)
+![Rolling update flow](../../../assets/diagrams/rollout-flow.svg)
 
 ```yaml title="deployment.yaml"
 spec:
@@ -42,16 +42,16 @@ spec:
       maxUnavailable: 0
 ```
 
-Dengan `maxUnavailable: 0`, kapasitas penuh dijaga: Pod baru harus siap dulu sebelum yang lama dimatikan. Kunci keamanannya ada pada readiness probe, karena Kubernetes baru menganggap Pod baru siap setelah probe lulus. Tanpa probe yang benar, Pod yang rusak bisa dianggap sehat.
+With `maxUnavailable: 0`, full capacity is kept: a new Pod has to be ready before an old one is stopped. The key to safety is the readiness probe, because Kubernetes only counts a new Pod as ready after its probe passes. Without a correct probe, a broken Pod can be counted as healthy.
 
-## Riwayat dan rollback
+## History and rollback
 
-Kubernetes menyimpan riwayat revisi. Lihat dengan `rollout history`, dan kembali ke revisi sebelumnya dengan `rollout undo`.
+Kubernetes keeps a revision history. Look at it with `rollout history`, and go back to the previous revision with `rollout undo`.
 
 ```bash title="kubectl"
-kubectl rollout history deployment/toko-api
-kubectl rollout undo deployment/toko-api
-kubectl rollout status deployment/toko-api
+kubectl rollout history deployment/shop-api
+kubectl rollout undo deployment/shop-api
+kubectl rollout status deployment/shop-api
 ```
 
 ```text title="Output"
@@ -59,27 +59,27 @@ REVISION  CHANGE-CAUSE
 1         <none>
 2         <none>
 
-deployment.apps/toko-api rolled back
-deployment "toko-api" successfully rolled out
+deployment.apps/shop-api rolled back
+deployment "shop-api" successfully rolled out
 ```
 
-Rollback membuat Pod versi sebelumnya berjalan lagi dengan cara bertahap yang sama. Dalam insiden, perintah ini sering jadi tindakan mitigasi pertama: pulihkan dulu, selidiki kemudian.
+A rollback brings back the Pods of the previous version in the same gradual way. In an incident, this command is often the first mitigation: restore first, investigate later.
 
-## Rollout yang macet
+## A stuck rollout
 
-Kalau Pod baru nggak pernah siap, rollout berhenti di tengah dan tetap menjaga Pod lama. Layanan tetap hidup, tapi rilis nggak selesai. Periksa dengan `kubectl describe` dan `kubectl logs` pada Pod baru untuk melihat apakah image salah, probe gagal, atau sumber daya kurang. Atur `progressDeadlineSeconds` supaya rollout ditandai gagal setelah waktu tertentu dan alatmu bisa bereaksi.
+If the new Pods never become ready, the rollout stops halfway and keeps the old Pods. The service stays up, but the release doesn't finish. Check with `kubectl describe` and `kubectl logs` on the new Pod to see whether the image is wrong, the probe fails, or resources are short. Set `progressDeadlineSeconds` so the rollout is marked as failed after a set time and your tooling can react.
 
-## Catat penyebab
+## Record the cause
 
-Isi anotasi `kubernetes.io/change-cause` saat rilis supaya riwayat berisi alasan, bukan `<none>`. Tim yang membaca riwayat saat insiden akan berterima kasih.
+Fill in the annotation `kubernetes.io/change-cause` at release time so the history holds a reason instead of `<none>`. The team reading the history during an incident will thank you.
 
-<Aside type="tip" title="Kalau dikerjakan AI agent">
-Periksa manifest buatan agent: ada readiness probe, `maxUnavailable` yang masuk akal, dan image dengan tag versi yang tetap, bukan `latest`. Sebelum rilis, tanyakan perintah rollback yang akan dipakai kalau gagal.
+<Aside type="tip" title="If an AI agent does the work">
+Check the manifest an agent wrote: there should be a readiness probe, a sensible `maxUnavailable`, and an image with a fixed version tag, not `latest`. Before a release, ask which rollback command it would use if the release fails.
 </Aside>
 
-## Ringkasan
+## Summary
 
-- Perubahan template Pod memicu rollout bertahap yang dipantau dengan `rollout status`.
-- `maxSurge` dan `maxUnavailable` mengatur kecepatan dan keamanan pembaruan.
-- `rollout undo` mengembalikan ke revisi sebelumnya, tindakan mitigasi pertama saat rilis bermasalah.
-- Readiness probe yang benar mencegah Pod rusak dianggap sehat, dan catat penyebab di riwayat.
+- A change to the Pod template triggers a gradual rollout that you watch with `rollout status`.
+- `maxSurge` and `maxUnavailable` set the speed and safety of an update.
+- `rollout undo` goes back to the previous revision, the first mitigation when a release goes wrong.
+- A correct readiness probe stops a broken Pod from being counted as healthy, and the cause should be recorded in the history.

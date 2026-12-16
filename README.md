@@ -22,12 +22,12 @@ The lessons are located in `src/content/docs/`, with one folder per section:
 
 | Folder | Topics |
 |---|---|
-| `getting-started/` | Introduction, setup with a local cluster, cluster architecture |
-| `workloads/` | Pods, Deployments, labels and namespaces, Jobs and CronJobs |
-| `networking/` | Services, Ingress |
-| `configuration/` | ConfigMaps and Secrets, resources and probes, volumes |
-| `operations/` | Debugging, scaling, Kustomize, Helm |
-| `security/` | RBAC and service accounts, pod security and network policies |
+| `getting-started/` | Introduction to Kubernetes, Setup, Cluster Architecture |
+| `workloads/` | Pod, Deployment, Labels and Namespaces, Jobs and CronJobs, StatefulSet and DaemonSet |
+| `networking/` | Service, Ingress |
+| `configuration/` | ConfigMap and Secret, Resources and Probes, Volumes |
+| `operations/` | Debugging, Scaling, Kustomize, Helm, Rollouts and Rollbacks |
+| `security/` | RBAC, Pod Security |
 
 The order of chapters in the sidebar is controlled by `sidebar.order` in each file's frontmatter.
 

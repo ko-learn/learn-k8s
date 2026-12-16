@@ -1,29 +1,29 @@
 ---
-title: Pod
-description: Pod sebagai unit terkecil di Kubernetes, isi manifest sebuah pod, siklus hidupnya, dan kenapa kamu jarang membuat pod secara langsung.
+title: "Pod"
+description: "The pod as the smallest unit in Kubernetes, what a pod manifest holds, its lifecycle, and why you rarely create pods directly."
 sidebar:
   order: 1
 ---
 
 import { Aside } from '@astrojs/starlight/components';
 
-Kubernetes nggak menjalankan container secara langsung. Container selalu dibungkus dalam pod, unit terkecil yang bisa dijadwalkan ke sebuah node.
+Kubernetes doesn't run containers directly. A container is always wrapped in a pod, the smallest unit that can be scheduled onto a node.
 
-## Satu pod, satu atau lebih container
+## One pod, one or more containers
 
-Sebuah pod berisi satu container atau lebih yang selalu berjalan di node yang sama, berbagi alamat IP yang sama, dan bisa berbagi volume. Container di dalam satu pod bisa saling memanggil lewat `localhost`.
+A pod holds one or more containers that always run on the same node, share the same IP address, and can share volumes. Containers in one pod can call each other through `localhost`.
 
-Gambar berikut memperlihatkan isi sebuah pod.
+The picture below shows what is inside a pod.
 
-![Pod dengan dua container](../../../assets/diagrams/pod-overview.svg)
+![A pod with two containers](../../../assets/diagrams/pod-overview.svg)
 
-Gambar: [Kubernetes Authors](https://github.com/kubernetes/website), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+Image: [Kubernetes Authors](https://github.com/kubernetes/website), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
-Kebanyakan pod cuma berisi satu container. Container tambahan dipakai untuk tugas pendamping yang harus menempel ke aplikasi utama, misalnya pengirim log atau proxy. Container pendamping seperti ini disebut sidecar.
+Most pods hold only one container. Extra containers are used for helper tasks that have to stick to the main application, for example a log shipper or a proxy. A helper container like this is called a sidecar.
 
-Aturan praktisnya: kalau dua proses bisa di-scale secara terpisah, misalnya aplikasi web dan database-nya, taruh di pod yang berbeda.
+The rule of thumb: if two processes can be scaled separately, for example a web app and its database, put them in different pods.
 
-## Manifest pod
+## The pod manifest
 
 ```yaml title="pod.yaml"
 apiVersion: v1
@@ -40,13 +40,13 @@ spec:
         - containerPort: 80
 ```
 
-Setiap manifest punya empat bagian:
+Every manifest has four parts:
 
-- `apiVersion` dan `kind`: jenis objek yang dibuat.
-- `metadata`: nama dan label objek.
-- `spec`: keinginanmu, di sini daftar container beserta image-nya.
+- `apiVersion` and `kind`: the type of object to create.
+- `metadata`: the name and labels of the object.
+- `spec`: what you want, here the list of containers with their images.
 
-Terapkan ke cluster, lalu lihat hasilnya:
+Apply it to the cluster, then look at the result:
 
 ```bash title="Terminal"
 kubectl apply -f pod.yaml
@@ -59,30 +59,30 @@ NAME   READY   STATUS    RESTARTS   AGE   IP           NODE                    N
 demo   1/1     Running   0          12s   10.244.0.5   sandbox-control-plane   <none>           <none>
 ```
 
-Kolom `READY` berbentuk "container siap / jumlah container". Alamat `10.244.0.5` hanya bisa dijangkau dari dalam cluster.
+The `READY` column has the form "ready containers / number of containers". The address `10.244.0.5` can only be reached from inside the cluster.
 
-## Siklus hidup pod
+## The pod lifecycle
 
-Pod melewati beberapa fase:
+A pod goes through a few phases:
 
-| Fase | Artinya |
+| Phase | Meaning |
 |---|---|
-| `Pending` | Pod sudah diterima, tapi belum berjalan: menunggu node atau sedang mengunduh image. |
-| `Running` | Pod sudah di node dan minimal satu container berjalan. |
-| `Succeeded` | Semua container selesai dengan sukses dan nggak akan dijalankan ulang. |
-| `Failed` | Semua container berhenti, dan minimal satu berhenti karena error. |
+| `Pending` | The pod is accepted but not running yet: waiting for a node or pulling the image. |
+| `Running` | The pod is on a node and at least one container is running. |
+| `Succeeded` | All containers finished successfully and won't be restarted. |
+| `Failed` | All containers stopped, and at least one stopped because of an error. |
 
-Kolom `STATUS` di `kubectl get pods` sering menampilkan alasan yang lebih spesifik, seperti `ContainerCreating`, `CrashLoopBackOff`, atau `ImagePullBackOff`. Artinya dibahas di bab [Debugging](../../operations/debugging/).
+The `STATUS` column in `kubectl get pods` often shows a more specific reason, like `ContainerCreating`, `CrashLoopBackOff`, or `ImagePullBackOff`. Their meaning is covered in the chapter [Debugging](../../operations/debugging/).
 
-## Masuk ke dalam pod
+## Getting inside a pod
 
-Untuk melihat dari dalam, kamu bisa meneruskan port pod ke laptopmu, atau menjalankan perintah di dalam container-nya:
+To look from the inside, you can forward a pod port to your laptop, or run a command inside its container:
 
 ```bash title="Terminal"
 kubectl port-forward pod/demo 8080:80
 ```
 
-Selama perintah itu berjalan, `http://localhost:8080` di laptopmu diteruskan ke port 80 milik pod. Di terminal lain:
+While that command runs, `http://localhost:8080` on your laptop is forwarded to port 80 of the pod. In another terminal:
 
 ```bash title="Terminal"
 kubectl exec demo -- nginx -v
@@ -92,22 +92,22 @@ kubectl exec demo -- nginx -v
 nginx version: nginx/1.27.5
 ```
 
-## Kenapa jarang membuat pod langsung
+## Why you rarely create pods directly
 
-Pod yang kamu buat langsung nggak punya pengasuh. Kalau node tempatnya berjalan mati, atau pod-nya kamu hapus, pod itu hilang dan nggak dibuat ulang. Karena itu, aplikasi sungguhan hampir selalu dijalankan lewat pengelola pod seperti Deployment, yang dibahas di bab [Deployment](../deployment/).
+A pod you create directly has no caretaker. If the node it runs on dies, or you delete the pod, it is gone and isn't recreated. That is why real applications are almost always run through a pod manager like a Deployment, covered in the chapter [Deployment](../deployment/).
 
 ```bash title="Terminal"
 kubectl delete pod demo
 ```
 
 <Aside>
-Pod itu fana. Alamat IP-nya berubah setiap kali pod dibuat ulang, jadi aplikasi lain jangan pernah menyimpan alamat IP pod. Untuk alamat yang tetap, pakai Service.
+Pods are short lived. Their IP address changes every time a pod is recreated, so other applications should never store a pod IP address. For a fixed address, use a Service.
 </Aside>
 
-## Ringkasan
+## Summary
 
-- Pod jadi unit terkecil di Kubernetes, berisi satu container atau lebih yang berbagi alamat IP dan node.
-- Manifest terdiri dari `apiVersion`, `kind`, `metadata`, dan `spec`.
-- Fase pod: `Pending`, `Running`, `Succeeded`, dan `Failed`.
-- `kubectl port-forward` dan `kubectl exec` dipakai untuk mengakses pod dari laptopmu.
-- Pod yang dibuat langsung nggak dibuat ulang kalau hilang, jadi aplikasi dijalankan lewat Deployment.
+- A pod is the smallest unit in Kubernetes, with one or more containers that share an IP address and a node.
+- A manifest is made of `apiVersion`, `kind`, `metadata`, and `spec`.
+- The pod phases are `Pending`, `Running`, `Succeeded`, and `Failed`.
+- `kubectl port-forward` and `kubectl exec` are used to reach a pod from your laptop.
+- A pod created directly isn't recreated when it is lost, so applications run through a Deployment.

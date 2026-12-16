@@ -1,25 +1,25 @@
 ---
-title: RBAC
-description: Mengatur siapa boleh melakukan apa di cluster dengan Role, ClusterRole, RoleBinding, dan ServiceAccount, serta cara mengecek izin dengan kubectl auth can-i.
+title: "RBAC"
+description: "Control who can do what in a cluster with Roles, ClusterRoles, RoleBindings, and ServiceAccounts, and check permissions with kubectl auth can-i."
 sidebar:
   order: 1
 ---
 
 import { Aside } from '@astrojs/starlight/components';
 
-Setiap permintaan ke API server dicek dua kali: siapa pengirimnya, dan apakah ia boleh melakukan itu. RBAC (Role-Based Access Control) menjawab pertanyaan kedua.
+Every request to the API server is checked twice: who sent it, and whether they are allowed to do it. RBAC (Role-Based Access Control) answers the second question.
 
-## Tiga bagian RBAC
+## The three parts of RBAC
 
-- Subjek: siapa yang meminta. Bisa pengguna, grup, atau ServiceAccount yang dipakai program di dalam pod.
-- Role: daftar izin, berupa kata kerja (`get`, `list`, `create`, `delete`, dan lain-lain) terhadap resource tertentu.
-- Binding: pengikat yang memberikan Role ke subjek.
+- Subject: who is asking. It can be a user, a group, or a ServiceAccount used by a program inside a pod.
+- Role: a list of permissions, made of verbs (`get`, `list`, `create`, `delete`, and so on) on certain resources.
+- Binding: the link that gives a Role to a subject.
 
-Role berlaku di satu namespace. ClusterRole berlaku di seluruh cluster, atau bisa diikat ke satu namespace lewat RoleBinding.
+A Role applies in one namespace. A ClusterRole applies across the whole cluster, or can be tied to a single namespace through a RoleBinding.
 
 ## Role
 
-Role berikut cuma mengizinkan membaca pod dan log-nya di namespace `shop`:
+The Role below only allows reading pods and their logs in the namespace `shop`:
 
 ```yaml title="reader-role.yaml"
 apiVersion: rbac.authorization.k8s.io/v1
@@ -33,11 +33,11 @@ rules:
     verbs: ['get', 'list', 'watch']
 ```
 
-`apiGroups: ['']` berarti grup inti, tempat pod, Service, dan ConfigMap berada. Deployment ada di grup `apps`, jadi aturan untuk Deployment menulis `apiGroups: ['apps']`.
+`apiGroups: ['']` means the core group, where pods, Services, and ConfigMaps live. Deployments are in the group `apps`, so a rule for Deployments writes `apiGroups: ['apps']`.
 
-## ServiceAccount dan RoleBinding
+## ServiceAccount and RoleBinding
 
-Program yang berjalan di pod memakai ServiceAccount untuk berbicara dengan API server. Buat ServiceAccount, lalu ikat ke Role:
+A program running in a pod uses a ServiceAccount to talk to the API server. Create a ServiceAccount, then bind it to the Role:
 
 ```bash
 kubectl create serviceaccount monitor -n shop --dry-run=client -o yaml
@@ -71,11 +71,11 @@ subjects:
   namespace: shop
 ```
 
-Pod memakai ServiceAccount ini lewat `spec.serviceAccountName: monitor`. Pod yang nggak menyebutnya memakai ServiceAccount `default` di namespace-nya.
+A pod uses this ServiceAccount through `spec.serviceAccountName: monitor`. A pod that doesn't name one uses the `default` ServiceAccount of its namespace.
 
-## Mengecek izin
+## Checking permissions
 
-`kubectl auth can-i` menjawab apakah sebuah subjek boleh melakukan sesuatu:
+`kubectl auth can-i` answers whether a subject may do something:
 
 ```bash title="Terminal"
 kubectl auth can-i list pods -n shop --as=system:serviceaccount:shop:monitor
@@ -92,28 +92,28 @@ pods              []                  []               [get list watch]
 ...
 ```
 
-Opsi `--as` meminjam identitas subjek lain, jadi kamu bisa menguji Role sebelum memberikannya ke program sungguhan.
+The option `--as` borrows the identity of another subject, so you can test a Role before giving it to a real program.
 
-## Prinsip izin paling sedikit
+## The principle of least privilege
 
-RBAC cuma bisa menambah izin, nggak ada aturan "larang". Jadi mulailah dari izin kosong dan tambahkan yang benar-benar dibutuhkan. Beberapa hal yang perlu dihindari:
+RBAC can only add permissions, there is no "deny" rule. So start from empty permissions and add only what is really needed. A few things to avoid:
 
-- Memberi ClusterRole `cluster-admin` ke aplikasi atau pipeline CI.
-- Memakai `*` di `verbs` atau `resources`.
-- Memberi izin `get` atau `list` untuk `secrets` ke ServiceAccount yang nggak butuh, karena itu sama dengan bisa membaca semua password di namespace itu.
+- Giving the ClusterRole `cluster-admin` to an application or a CI pipeline.
+- Using `*` in `verbs` or `resources`.
+- Giving `get` or `list` on `secrets` to a ServiceAccount that doesn't need it, because that equals being able to read every password in the namespace.
 
 <Aside type="danger">
-Izin `create` pada pod juga berbahaya. Siapa pun yang bisa membuat pod bisa me-mount Secret apa pun di namespace itu ke pod buatannya, lalu membacanya.
+The `create` permission on pods is dangerous too. Anyone who can create pods can mount any Secret in that namespace into a pod they made, then read it.
 </Aside>
 
-<Aside type="tip" title="Kalau dikerjakan AI agent">
-Kalau agent menambah Role atau ClusterRole, jalankan `kubectl auth can-i --list --as=system:serviceaccount:<namespace>:<nama>` dan baca setiap baris. Tolak perubahan yang memberi `*`, `secrets`, atau binding ke `cluster-admin` tanpa alasan yang jelas.
+<Aside type="tip" title="If an AI agent does the work">
+If an agent adds a Role or ClusterRole, run `kubectl auth can-i --list --as=system:serviceaccount:<namespace>:<name>` and read every line. Reject a change that gives `*`, `secrets`, or a binding to `cluster-admin` without a clear reason.
 </Aside>
 
-## Ringkasan
+## Summary
 
-- RBAC terdiri dari subjek, Role yang berisi izin, dan binding yang mengikat keduanya.
-- Role berlaku di satu namespace, ClusterRole di seluruh cluster.
-- Program di pod memakai ServiceAccount, yang dipilih lewat `serviceAccountName`.
-- `kubectl auth can-i --as=...` menguji izin sebelum dipakai sungguhan.
-- Berikan izin sesedikit mungkin, dan hati-hati dengan `secrets`, `*`, dan `cluster-admin`.
+- RBAC is made of subjects, Roles that hold permissions, and bindings that tie the two together.
+- A Role applies in one namespace, a ClusterRole across the whole cluster.
+- A program in a pod uses a ServiceAccount, chosen through `serviceAccountName`.
+- `kubectl auth can-i --as=...` tests permissions before real use.
+- Give as few permissions as possible, and be careful with `secrets`, `*`, and `cluster-admin`.

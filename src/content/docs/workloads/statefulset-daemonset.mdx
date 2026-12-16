@@ -1,21 +1,21 @@
 ---
-title: StatefulSet dan DaemonSet
-description: Memilih controller yang tepat untuk beban kerja yang bukan aplikasi tanpa keadaan biasa, yaitu StatefulSet untuk database dengan identitas tetap dan DaemonSet untuk agen yang harus ada di setiap node.
+title: "StatefulSet and DaemonSet"
+description: "Choose the right controller for workloads that aren't ordinary stateless apps: a StatefulSet for databases with a fixed identity and a DaemonSet for agents that must run on every node."
 sidebar:
   order: 5
 ---
 
 import { Aside } from '@astrojs/starlight/components';
 
-Deployment cocok untuk aplikasi yang semua replikanya setara dan bisa diganti kapan saja. Tapi nggak semua beban kerja begitu. Database butuh identitas dan penyimpanan yang melekat, dan agen pemantau butuh berjalan di setiap mesin. Untuk itu Kubernetes menyediakan StatefulSet dan DaemonSet.
+A Deployment suits an app whose replicas are all equal and can be replaced at any time. But not every workload is like that. A database needs an identity and storage that stay attached, and a monitoring agent needs to run on every machine. For these, Kubernetes offers StatefulSets and DaemonSets.
 
-## Kapan Deployment nggak cukup
+## When a Deployment isn't enough
 
-Pada Deployment, nama Pod diacak, dan saat Pod diganti, ia tampil sebagai Pod baru tanpa hubungan dengan yang lama. Itu bagus untuk aplikasi web tanpa keadaan. Tapi cluster database butuh tahu siapa yang primer dan siapa yang replika, dan tiap anggota butuh disknya sendiri yang tetap mengikutinya.
+In a Deployment, Pod names are random, and when a Pod is replaced it shows up as a new Pod with no link to the old one. That is fine for a stateless web app. But a database cluster needs to know who the primary is and who the replicas are, and each member needs its own disk that keeps following it.
 
-## StatefulSet: identitas yang stabil
+## StatefulSet: a stable identity
 
-StatefulSet memberi tiap Pod nama berurutan yang tetap: `db-0`, `db-1`, `db-2`. Pod dibuat dan dihapus berurutan, dan kalau `db-1` mati, penggantinya tetap bernama `db-1` dan terhubung ke disk yang sama. Penyimpanan per Pod didefinisikan lewat `volumeClaimTemplates`.
+A StatefulSet gives every Pod a fixed, ordered name: `db-0`, `db-1`, `db-2`. Pods are created and deleted in order, and if `db-1` dies, its replacement is still named `db-1` and connects to the same disk. Storage per Pod is defined through `volumeClaimTemplates`.
 
 ```yaml title="db-statefulset.yaml"
 apiVersion: apps/v1
@@ -49,15 +49,15 @@ spec:
             storage: 10Gi
 ```
 
-Setiap replika mendapat PersistentVolumeClaim sendiri bernama `data-db-0`, `data-db-1`, dan seterusnya. Karena `serviceName` mengacu pada Service tanpa alamat (headless), tiap Pod punya nama DNS yang stabil seperti `db-0.db`, sehingga anggota lain bisa menemukannya.
+Each replica gets its own PersistentVolumeClaim called `data-db-0`, `data-db-1`, and so on. Because `serviceName` points to a Service with no cluster address (a headless Service), every Pod has a stable DNS name like `db-0.db`, so other members can find it.
 
-## Hal yang perlu diwaspadai
+## Things to watch out for
 
-StatefulSet menjalankan wadah, bukan mengurus database. Replikasi, pemilihan primer, dan pencadangan tetap tanggung jawab aplikasimu atau operator khusus. Menghapus StatefulSet nggak menghapus volumenya, demi keamanan data, jadi bersihkan secara sadar. Dan karena berurutan, pembaruan lebih lambat daripada Deployment.
+A StatefulSet runs the container, it doesn't manage the database. Replication, choosing the primary, and backups are still the job of your application or a dedicated operator. Deleting a StatefulSet doesn't delete its volumes, to protect the data, so clean up on purpose. And because it goes in order, updates are slower than with a Deployment.
 
-## DaemonSet: satu per node
+## DaemonSet: one per node
 
-DaemonSet memastikan satu Pod berjalan di setiap node, atau di node tertentu. Saat node baru ditambahkan, Pod-nya otomatis muncul. Cocok untuk agen pengumpul log, pemantau metrik, dan plugin jaringan.
+A DaemonSet makes sure one Pod runs on every node, or on certain nodes. When a new node is added, its Pod appears automatically. It suits log collection agents, metrics monitors, and network plugins.
 
 ```yaml title="log-agent.yaml"
 apiVersion: apps/v1
@@ -86,19 +86,19 @@ spec:
             path: /var/log
 ```
 
-Agen ini membaca log dari tiap mesin lewat `hostPath`. Jumlah replikanya nggak diatur manual, karena mengikuti jumlah node.
+This agent reads the logs from each machine through `hostPath`. The number of replicas isn't set by hand, because it follows the number of nodes.
 
-## Memilih
+## Choosing
 
-Aplikasi tanpa keadaan: Deployment. Butuh identitas dan disk tetap: StatefulSet. Butuh satu per node: DaemonSet. Untuk database produksi, pertimbangkan layanan terkelola atau operator yang matang, karena mengurus replikasi dan cadangan sendiri itu berat.
+A stateless application: Deployment. Needs a fixed identity and disk: StatefulSet. Needs one per node: DaemonSet. For a production database, consider a managed service or a mature operator, because handling replication and backups yourself is hard work.
 
-<Aside type="tip" title="Kalau dikerjakan AI agent">
-Kalau agent menaruh database di Deployment, minta ia menjelaskan di mana data disimpan saat Pod diganti. Periksa `volumeClaimTemplates` pada StatefulSet, dan pastikan DaemonSet agen punya batas sumber daya supaya nggak menghabiskan node.
+<Aside type="tip" title="If an AI agent does the work">
+If an agent puts a database in a Deployment, ask it to explain where the data is kept when a Pod is replaced. Check the `volumeClaimTemplates` on a StatefulSet, and make sure a DaemonSet agent has resource limits so it doesn't use up the node.
 </Aside>
 
-## Ringkasan
+## Summary
 
-- Deployment untuk replika setara tanpa keadaan, StatefulSet untuk identitas dan disk tetap, DaemonSet untuk satu Pod per node.
-- StatefulSet memberi nama berurutan dan volume per Pod lewat `volumeClaimTemplates`.
-- StatefulSet nggak mengurus replikasi dan cadangan database, itu tetap tugasmu.
-- DaemonSet cocok untuk agen log dan metrik yang harus ada di setiap node.
+- Use a Deployment for equal stateless replicas, a StatefulSet for a fixed identity and disk, and a DaemonSet for one Pod per node.
+- A StatefulSet gives ordered names and a volume per Pod through `volumeClaimTemplates`.
+- A StatefulSet doesn't handle database replication and backups, that is still your job.
+- A DaemonSet suits log and metrics agents that must run on every node.
