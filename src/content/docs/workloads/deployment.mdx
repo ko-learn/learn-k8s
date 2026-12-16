@@ -9,11 +9,6 @@ import { Aside } from '@astrojs/starlight/components';
 
 Deployment jadi cara paling umum menjalankan aplikasi di Kubernetes. Ia menjaga jumlah pod tetap sesuai keinginanmu dan mengganti pod lama dengan versi baru secara bertahap.
 
-
-![Rolling update pada Deployment](../../../assets/diagrams/rolling-update.svg)
-
-Gambar: [Kubernetes Authors](https://github.com/kubernetes/website), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
-
 ## Membuat kerangka manifest
 
 Menulis YAML dari nol gampang salah ketik. kubectl bisa membuatkan kerangkanya tanpa mengirim apa pun ke cluster, berkat opsi `--dry-run=client`:
@@ -103,6 +98,12 @@ Deployment nggak membuat pod sendiri. Ia membuat ReplicaSet, dan ReplicaSet yang
 Coba hapus satu pod. Dalam beberapa detik ReplicaSet membuat penggantinya, karena jumlahnya kurang dari tiga.
 
 ## Rolling update
+
+Gambar berikut memperlihatkan pod versi baru menggantikan pod lama satu per satu.
+
+![Rolling update pada Deployment](../../../assets/diagrams/rolling-update.svg)
+
+Gambar: [Kubernetes Authors](https://github.com/kubernetes/website), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
 Untuk merilis versi baru, ubah image di manifest lalu terapkan lagi, atau pakai perintah singkat:
 

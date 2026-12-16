@@ -9,12 +9,13 @@ import { Aside } from '@astrojs/starlight/components';
 
 Saat kamu menjalankan `kubectl apply`, banyak komponen bekerja bergantian sampai container-mu akhirnya hidup. Mengenal komponen itu membantu kamu menebak di mana masalahnya saat ada yang nggak jalan.
 
+## Control plane dan worker node
+
+Gambar berikut memperlihatkan kedua peran itu beserta komponen di dalamnya.
 
 ![Komponen cluster Kubernetes](../../../assets/diagrams/cluster-architecture.svg)
 
 Gambar: [Kubernetes Authors](https://github.com/kubernetes/website), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
-
-## Control plane dan worker node
 
 Sebuah cluster terdiri dari dua jenis peran:
 

@@ -9,10 +9,6 @@ import { Aside } from '@astrojs/starlight/components';
 
 Jumlah pengunjung toko online di jam makan siang bisa sepuluh kali lipat dibanding tengah malam. Kubernetes bisa menambah dan mengurangi pod sesuai beban, secara manual atau otomatis.
 
-![Horizontal Pod Autoscaler](../../../assets/diagrams/hpa-flow.svg)
-
-Gambar: [Kubernetes Authors](https://github.com/kubernetes/website), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
-
 ## Scaling manual
 
 ```bash title="Terminal"
@@ -29,6 +25,12 @@ shop-web   5/5     5            5           12m
 Scaling manual cocok untuk kebutuhan yang kamu tahu waktunya, misalnya menambah pod sebelum kampanye diskon dimulai, lalu menurunkannya lagi setelah selesai. Perintah ini mengubah `replicas` langsung di cluster. Kalau manifest di Git masih menulis `replicas: 3`, penerapan berikutnya mengembalikannya ke tiga. Untuk perubahan permanen, ubah manifest-nya.
 
 ## HorizontalPodAutoscaler
+
+Gambar berikut memperlihatkan HPA menambah dan mengurangi replika mengikuti beban.
+
+![Horizontal Pod Autoscaler](../../../assets/diagrams/hpa-flow.svg)
+
+Gambar: [Kubernetes Authors](https://github.com/kubernetes/website), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
 HorizontalPodAutoscaler (HPA) mengatur jumlah replika otomatis berdasarkan metrik, biasanya pemakaian CPU:
 

@@ -9,14 +9,15 @@ import { Aside } from '@astrojs/starlight/components';
 
 Membuat satu Service `LoadBalancer` untuk setiap aplikasi itu mahal, karena setiap load balancer di cloud ditagih sendiri. Ingress memakai satu pintu masuk untuk banyak aplikasi HTTP, lalu memilih Service tujuan berdasarkan nama host dan path.
 
+## Ingress dan Ingress controller
+
+Ingress cuma berisi aturan. Yang menjalankannya Ingress controller, yaitu reverse proxy yang berjalan di dalam cluster dan membaca semua objek Ingress. Contohnya ingress-nginx, Traefik, atau controller milik penyedia cloud.
+
+Gambar berikut memperlihatkan jalur request dari client sampai ke pod.
 
 ![Alur Ingress ke Service dan pod](../../../assets/diagrams/ingress-flow.svg)
 
 Gambar: [Kubernetes Authors](https://github.com/kubernetes/website), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
-
-## Ingress dan Ingress controller
-
-Ingress cuma berisi aturan. Yang menjalankannya Ingress controller, yaitu reverse proxy yang berjalan di dalam cluster dan membaca semua objek Ingress. Contohnya ingress-nginx, Traefik, atau controller milik penyedia cloud.
 
 Cluster baru belum punya controller. Kalau kamu membuat Ingress tanpa controller, objeknya tersimpan tapi nggak ada yang menjalankan aturannya. Cara memasang ingress-nginx di kind ada di [panduan Ingress kind](https://kind.sigs.k8s.io/docs/user/ingress/).
 
