@@ -7,11 +7,11 @@ sidebar:
 
 import { Aside } from '@astrojs/starlight/components';
 
-Think of the manager of a big restaurant. They don't cook. They make sure that there are always enough cooks, and when one goes home sick, they call another. Kubernetes does that for containers. It runs them across a group of machines and keeps them running the way you want. Before we get to commands and YAML, this chapter looks at the problem that Kubernetes really solves.
+The shift planner in a factory doesn't stand at the machines. They make sure that there are always enough people on the floor, and when one goes home sick, they call another. Kubernetes does that for containers. It runs them across a group of machines and keeps them running the way you want. Before we get to commands and YAML, this chapter looks at the problem that Kubernetes really solves.
 
 ## From one server to many
 
-Picture an online shop app in a container. On a single server, `docker run` is enough to start it. The problems begin when the app grows:
+Take an online shop app in a container. On a single server, `docker run` is enough to start it. The problems begin when the app grows:
 
 - More visitors arrive, so the app needs ten copies on five servers.
 - One server dies in the middle of the night, and the copies on it have to move to another server.
