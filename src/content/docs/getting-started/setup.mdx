@@ -7,7 +7,7 @@ sidebar:
 
 import { Aside } from '@astrojs/starlight/components';
 
-Every example in this material runs on a local cluster that lives on your laptop. A cluster like this is free, can be deleted and rebuilt in a minute, and is safe to experiment on.
+Pilots learn in a simulator first, because there a crash costs nothing. Your simulator is a local cluster. Every example in this material runs on one that lives on your laptop. It's free, you can delete it and build it again in a minute, and you can safely experiment on it.
 
 ## The tools you need
 
@@ -17,9 +17,9 @@ Every example in this material runs on a local cluster that lives on your laptop
 | kind | Creates a Kubernetes cluster inside Docker containers. |
 | kubectl | The command line program for talking to the cluster. |
 
-Install Docker Desktop on Windows or macOS, or Docker Engine on Linux. Then install kind and kubectl by following the [kind installation guide](https://kind.sigs.k8s.io/docs/user/quick-start/#installation) and the [kubectl installation guide](https://kubernetes.io/docs/tasks/tools/). On macOS with Homebrew, `brew install kind kubectl` is enough.
+Install Docker Desktop on Windows or macOS, or Docker Engine on Linux. Then install kind and kubectl. Follow the [kind installation guide](https://kind.sigs.k8s.io/docs/user/quick-start/#installation) and the [kubectl installation guide](https://kubernetes.io/docs/tasks/tools/). On macOS with Homebrew, `brew install kind kubectl` is enough.
 
-Check that both are installed:
+Check that you have both:
 
 ```bash title="Terminal"
 kind version
@@ -32,7 +32,7 @@ Client Version: v1.34.1
 Kustomize Version: v5.7.1
 ```
 
-Your version numbers may differ. Try to keep the kubectl version within one minor version of the cluster version.
+Your version numbers may be different. Try to keep your kubectl version within one minor version of the cluster version.
 
 ## Creating a cluster
 
@@ -40,7 +40,7 @@ Your version numbers may differ. Try to keep the kubectl version within one mino
 kind create cluster --name sandbox
 ```
 
-This command downloads the Kubernetes node image (only once), starts it as a container, then writes the cluster address into the kubectl config file. When it finishes, check the node:
+This command downloads the Kubernetes node image (only once) and starts it as a container. Then it writes the address of the cluster into the kubectl config file. When it's done, check the node:
 
 ```bash title="Terminal"
 kubectl get nodes
@@ -51,11 +51,11 @@ NAME                    STATUS   ROLES           AGE   VERSION
 sandbox-control-plane   Ready    control-plane   48s   v1.34.0
 ```
 
-One node with the status `Ready` means your cluster is ready. A cluster from kind has just one node, which runs both the cluster management components and your applications. For learning, that is enough.
+If you see one node with the status `Ready`, your cluster is ready. A cluster from kind has just one node. It runs both the parts that manage the cluster and your own applications. For learning, that's enough.
 
 ## Context: which cluster you are talking to
 
-kubectl can store the addresses of many clusters at once in the file `~/.kube/config`. Each pair of cluster and user is called a context, and one context is active:
+kubectl can store the addresses of many clusters at once in the file `~/.kube/config`. A cluster together with a user is called a context, and one context is active:
 
 ```bash title="Terminal"
 kubectl config get-contexts
@@ -67,23 +67,23 @@ CURRENT   NAME           CLUSTER        AUTHINFO       NAMESPACE
           staging-shop   staging-shop   deo@shop
 ```
 
-The `*` marks the active context. kind names its context `kind-` followed by the cluster name. To switch contexts:
+The `*` marks the active context. kind names its context `kind-` followed by the name of the cluster. To switch contexts:
 
 ```bash title="Terminal"
 kubectl config use-context kind-sandbox
 ```
 
 <Aside type="danger">
-Make a habit of checking the active context with `kubectl config current-context` before running a command that changes or deletes something. A `kubectl delete` run in the wrong context can delete an application on a real cluster.
+Before you run a command that changes or deletes something, always check the active context with `kubectl config current-context`. If you run `kubectl delete` in the wrong context, you can delete an application on a real cluster.
 </Aside>
 
 <Aside type="tip" title="If an AI agent does the work">
-Before letting an agent run `kubectl`, run `kubectl config current-context` and make sure the result is `kind-sandbox` or another practice cluster. If your laptop also holds the context of a work cluster, consider giving the agent a separate config file through the `KUBECONFIG` variable that only contains the practice cluster.
+Before you let an agent run `kubectl`, run `kubectl config current-context` and make sure that the result is `kind-sandbox` or another practice cluster. Does your laptop also have the context of a cluster from work? Then give the agent a separate config file through the `KUBECONFIG` variable, with only the practice cluster in it.
 </Aside>
 
 ## Deleting and recreating
 
-If your cluster gets messy after experiments, delete it and build it again from scratch:
+If your cluster gets messy after some experiments, delete it and build it again from scratch:
 
 ```bash title="Terminal"
 kind delete cluster --name sandbox
@@ -92,7 +92,6 @@ kind create cluster --name sandbox
 
 ## Summary
 
-- The examples in this material use a local cluster made by kind, which runs Kubernetes nodes inside Docker containers.
-- `kubectl get nodes` showing `Ready` means the cluster is ready to use.
-- kubectl can hold many clusters. The active context decides which cluster you talk to.
-- Check `kubectl config current-context` before running a command that changes something.
+The examples in this material use a local cluster from kind, which runs Kubernetes nodes inside Docker containers. When `kubectl get nodes` shows `Ready`, you can use the cluster.
+
+kubectl can hold many clusters, and the active context decides which one you talk to. So check `kubectl config current-context` before you run a command that changes something.

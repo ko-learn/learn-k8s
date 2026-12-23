@@ -7,15 +7,15 @@ sidebar:
 
 import { Aside } from '@astrojs/starlight/components';
 
-A Deployment suits an app whose replicas are all equal and can be replaced at any time. But not every workload is like that. A database needs an identity and storage that stay attached, and a monitoring agent needs to run on every machine. For these, Kubernetes offers StatefulSets and DaemonSets.
+Some workers can be replaced by any other worker. Others have their own desk with their own files, and some jobs need one person on every floor. A Deployment is for the first kind, where all replicas are equal and you can replace them at any time. But a database needs an identity and storage that stay with it, and a monitoring agent needs to run on every machine. For these, Kubernetes has StatefulSets and DaemonSets.
 
 ## When a Deployment isn't enough
 
-In a Deployment, Pod names are random, and when a Pod is replaced it shows up as a new Pod with no link to the old one. That is fine for a stateless web app. But a database cluster needs to know who the primary is and who the replicas are, and each member needs its own disk that keeps following it.
+In a Deployment, the names of the Pods are random. When a Pod is replaced, you get a new Pod with no link to the old one. That's fine for a stateless web app. But a database cluster needs to know who the primary is and who the replicas are, and each member needs its own disk that stays with it.
 
 ## StatefulSet: a stable identity
 
-A StatefulSet gives every Pod a fixed, ordered name: `db-0`, `db-1`, `db-2`. Pods are created and deleted in order, and if `db-1` dies, its replacement is still named `db-1` and connects to the same disk. Storage per Pod is defined through `volumeClaimTemplates`.
+A StatefulSet gives every Pod a fixed name with a number: `db-0`, `db-1`, `db-2`. Kubernetes creates and deletes them in order. If `db-1` dies, the new Pod is still called `db-1` and connects to the same disk. You define the storage for each Pod in `volumeClaimTemplates`.
 
 ```yaml title="db-statefulset.yaml"
 apiVersion: apps/v1
@@ -49,15 +49,15 @@ spec:
             storage: 10Gi
 ```
 
-Each replica gets its own PersistentVolumeClaim called `data-db-0`, `data-db-1`, and so on. Because `serviceName` points to a Service with no cluster address (a headless Service), every Pod has a stable DNS name like `db-0.db`, so other members can find it.
+Each replica gets its own PersistentVolumeClaim, called `data-db-0`, `data-db-1`, and so on. `serviceName` points to a Service without a cluster address (a headless Service). So every Pod has a stable DNS name like `db-0.db`, and the other members can find it.
 
 ## Things to watch out for
 
-A StatefulSet runs the container, it doesn't manage the database. Replication, choosing the primary, and backups are still the job of your application or a dedicated operator. Deleting a StatefulSet doesn't delete its volumes, to protect the data, so clean up on purpose. And because it goes in order, updates are slower than with a Deployment.
+A StatefulSet runs the container, but it doesn't manage the database. Replication, choosing the primary, and backups are still the job of your application or of a dedicated operator. If you delete a StatefulSet, its volumes stay, to protect your data, so you have to clean them up yourself. And because everything goes in order, updates are slower than with a Deployment.
 
 ## DaemonSet: one per node
 
-A DaemonSet makes sure one Pod runs on every node, or on certain nodes. When a new node is added, its Pod appears automatically. It suits log collection agents, metrics monitors, and network plugins.
+A DaemonSet makes sure that one Pod runs on every node, or on certain nodes. When you add a new node, its Pod appears automatically. That's right for agents that collect logs, for metrics monitors, and for network plugins.
 
 ```yaml title="log-agent.yaml"
 apiVersion: apps/v1
@@ -86,19 +86,22 @@ spec:
             path: /var/log
 ```
 
-This agent reads the logs from each machine through `hostPath`. The number of replicas isn't set by hand, because it follows the number of nodes.
+This agent reads the logs from each machine through `hostPath`. You don't set the number of replicas yourself, because it follows the number of nodes.
 
 ## Choosing
 
-A stateless application: Deployment. Needs a fixed identity and disk: StatefulSet. Needs one per node: DaemonSet. For a production database, consider a managed service or a mature operator, because handling replication and backups yourself is hard work.
+For a stateless application, use a Deployment. If it needs a fixed identity and its own disk, use a StatefulSet. If you need one per node, use a DaemonSet. For a production database, think about a managed service or a mature operator, because it's hard work to handle replication and backups yourself.
 
 <Aside type="tip" title="If an AI agent does the work">
-If an agent puts a database in a Deployment, ask it to explain where the data is kept when a Pod is replaced. Check the `volumeClaimTemplates` on a StatefulSet, and make sure a DaemonSet agent has resource limits so it doesn't use up the node.
+If an agent puts a database in a Deployment, ask it to explain where the data stays when a Pod is replaced. Check the `volumeClaimTemplates` on a StatefulSet. And make sure that the agent in a DaemonSet has resource limits, so it doesn't use up the node.
 </Aside>
 
 ## Summary
 
-- Use a Deployment for equal stateless replicas, a StatefulSet for a fixed identity and disk, and a DaemonSet for one Pod per node.
-- A StatefulSet gives ordered names and a volume per Pod through `volumeClaimTemplates`.
-- A StatefulSet doesn't handle database replication and backups, that is still your job.
-- A DaemonSet suits log and metrics agents that must run on every node.
+Use a Deployment for equal, stateless replicas, a StatefulSet for a fixed identity and disk, and a DaemonSet for one Pod per node, such as log and metrics agents. A StatefulSet gives you numbered names and a volume per Pod through `volumeClaimTemplates`.
+
+A StatefulSet doesn't take care of database replication and backups. That's still your job.
+
+---
+
+**Reviewer's Note:** The Postgres example is only a sketch and won't start as it is. The `postgres` image needs a password (for example `POSTGRES_PASSWORD` from a Secret). Many disks also have a `lost+found` folder in the root, and then Postgres refuses to use it as its data folder. The usual fix is to set `PGDATA` to a subfolder such as `/var/lib/postgresql/data/pgdata`. You also need to create the headless Service `db` yourself.

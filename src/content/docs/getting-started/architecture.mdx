@@ -7,11 +7,11 @@ sidebar:
 
 import { Aside } from '@astrojs/starlight/components';
 
-When you run `kubectl apply`, many components take turns until your container is finally running. Knowing them helps you guess where the problem is when something doesn't work.
+In a delivery company, the office decides and the drivers drive. A Kubernetes cluster is split the same way. When you run `kubectl apply`, many parts take turns until your container finally runs. If you know them, you can guess where the problem is when something doesn't work.
 
 ## The control plane and worker nodes
 
-The picture below shows both roles and the components inside them.
+The picture below shows both roles and the parts inside them.
 
 ![Kubernetes cluster components](../../../assets/diagrams/cluster-architecture.svg)
 
@@ -20,9 +20,9 @@ Image: [Kubernetes Authors](https://github.com/kubernetes/website), [CC BY 4.0](
 A cluster has two kinds of roles:
 
 - Control plane: the brain of the cluster. It stores what you want, makes decisions, and watches the state of the cluster.
-- Worker node: the machine where application containers actually run.
+- Worker node: the machine where the application containers actually run.
 
-In a production cluster, the control plane usually runs on three separate machines so it stays up if one fails. In a managed service like GKE, EKS, or AKS, the cloud provider looks after the control plane and you only see the worker nodes. In kind, both live on one node.
+In a production cluster, the control plane usually runs on three separate machines, so it keeps working if one fails. In a managed service like GKE, EKS, or AKS, the cloud provider looks after the control plane, and you only see the worker nodes. In kind, both are on one node.
 
 ## Control plane components
 
@@ -33,7 +33,7 @@ In a production cluster, the control plane usually runs on three separate machin
 | kube-scheduler | Picks a node for each new pod, based on free CPU, memory, and other rules. |
 | kube-controller-manager | Runs the controllers, which are loops that keep fixing the gap between what you want and what exists. |
 
-Only kube-apiserver reads and writes etcd. All the other components work by watching for changes through the API server.
+Only kube-apiserver reads and writes etcd. All the other parts watch for changes through the API server.
 
 ## Components on every node
 
@@ -43,7 +43,7 @@ Only kube-apiserver reads and writes etcd. All the other components work by watc
 | container runtime | The program that actually runs containers, for example containerd. |
 | kube-proxy | Sets up network rules so a Service address is forwarded to the right pod. |
 
-A cluster also needs a network plugin (CNI) that gives every pod an IP address and connects pods across nodes. kind uses a plugin called kindnet.
+A cluster also needs a network plugin (CNI). It gives every pod an IP address and connects pods on different nodes. kind uses a plugin called kindnet.
 
 ## The journey of a manifest
 
@@ -52,15 +52,15 @@ When you apply a Deployment with three replicas:
 1. kubectl sends the manifest to kube-apiserver, which checks its format and stores it in etcd.
 2. The Deployment controller sees the new Deployment and creates a ReplicaSet.
 3. The ReplicaSet controller sees that three pods are missing and creates three pod objects that have no node yet.
-4. kube-scheduler sees pods without a node and assigns a node to each one.
-5. The kubelet on that node sees a new pod for it, then asks the container runtime to pull the image and start the container.
-6. The kubelet reports the pod status back to the API server.
+4. kube-scheduler sees pods without a node and picks a node for each one.
+5. The kubelet on that node sees that it has a new pod. It asks the container runtime to pull the image and start the container.
+6. The kubelet reports the status of the pod back to the API server.
 
-No component gives orders directly to another. Each one watches the API server and reacts to changes. This design lets any component stop and come back without breaking the whole.
+No part gives orders directly to another. Each one watches the API server and reacts to changes. So any part can stop and come back, and the rest keeps working.
 
 ## Looking at the components
 
-In kind, the control plane components run as pods in the `kube-system` namespace:
+In kind, the parts of the control plane run as pods in the `kube-system` namespace:
 
 ```bash title="Terminal"
 kubectl get pods -n kube-system
@@ -81,12 +81,11 @@ kube-scheduler-sandbox-control-plane            1/1     Running   0          6m
 CoreDNS in that list provides DNS inside the cluster, so pods can call each other by name.
 
 <Aside>
-The kubelet isn't in that list, because the kubelet runs directly as a program on the node, not as a pod. If a node has the status `NotReady`, the kubelet on that node is the first thing to check.
+You don't see the kubelet in that list, because it runs directly as a program on the node, not as a pod. If a node has the status `NotReady`, check the kubelet on that node first.
 </Aside>
 
 ## Summary
 
-- A cluster has a control plane that makes decisions and worker nodes where containers run.
-- kube-apiserver is the only entry point, and all cluster data is stored in etcd.
-- kube-scheduler picks a node for a pod, controllers fix the gap, and the kubelet runs containers on the node.
-- Each component works by watching the API server, not by giving orders to the others.
+A cluster has a control plane that makes decisions, and worker nodes where containers run. kube-apiserver is the only entry point, and etcd stores all the data of the cluster. kube-scheduler picks a node for a pod, controllers fix the gap, and the kubelet runs the containers on the node.
+
+Each part watches the API server and doesn't give orders to the others.

@@ -7,21 +7,21 @@ sidebar:
 
 import { Aside } from '@astrojs/starlight/components';
 
-Kubernetes doesn't run containers directly. A container is always wrapped in a pod, the smallest unit that can be scheduled onto a node.
+You don't post an egg on its own. You put it in a box, and the post office only deals with the box. Kubernetes doesn't run containers directly either. It always puts a container in a pod, the smallest unit that it can place on a node.
 
 ## One pod, one or more containers
 
-A pod holds one or more containers that always run on the same node, share the same IP address, and can share volumes. Containers in one pod can call each other through `localhost`.
+A pod holds one or more containers. They always run on the same node, share the same IP address, and can share volumes. Containers in one pod can call each other through `localhost`.
 
-The picture below shows what is inside a pod.
+The picture below shows what's inside a pod.
 
 ![A pod with two containers](../../../assets/diagrams/pod-overview.svg)
 
 Image: [Kubernetes Authors](https://github.com/kubernetes/website), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
-Most pods hold only one container. Extra containers are used for helper tasks that have to stick to the main application, for example a log shipper or a proxy. A helper container like this is called a sidecar.
+Most pods have only one container. You add more containers for small helper jobs that have to stay next to the main application, for example a log shipper or a proxy. A helper container like that is called a sidecar.
 
-The rule of thumb: if two processes can be scaled separately, for example a web app and its database, put them in different pods.
+Here's a simple rule: if you might want more copies of one process but not of the other, for example a web app and its database, put them in different pods.
 
 ## The pod manifest
 
@@ -59,7 +59,7 @@ NAME   READY   STATUS    RESTARTS   AGE   IP           NODE                    N
 demo   1/1     Running   0          12s   10.244.0.5   sandbox-control-plane   <none>           <none>
 ```
 
-The `READY` column has the form "ready containers / number of containers". The address `10.244.0.5` can only be reached from inside the cluster.
+The `READY` column means "ready containers / number of containers". You can only reach the address `10.244.0.5` from inside the cluster.
 
 ## The pod lifecycle
 
@@ -72,17 +72,17 @@ A pod goes through a few phases:
 | `Succeeded` | All containers finished successfully and won't be restarted. |
 | `Failed` | All containers stopped, and at least one stopped because of an error. |
 
-The `STATUS` column in `kubectl get pods` often shows a more specific reason, like `ContainerCreating`, `CrashLoopBackOff`, or `ImagePullBackOff`. Their meaning is covered in the chapter [Debugging](../../operations/debugging/).
+The `STATUS` column in `kubectl get pods` often shows a more specific reason, like `ContainerCreating`, `CrashLoopBackOff`, or `ImagePullBackOff`. The chapter [Debugging](../../operations/debugging/) explains what they mean.
 
 ## Getting inside a pod
 
-To look from the inside, you can forward a pod port to your laptop, or run a command inside its container:
+Do you want to look inside? You can forward a port of the pod to your laptop, or run a command in its container:
 
 ```bash title="Terminal"
 kubectl port-forward pod/demo 8080:80
 ```
 
-While that command runs, `http://localhost:8080` on your laptop is forwarded to port 80 of the pod. In another terminal:
+While that command runs, `http://localhost:8080` on your laptop goes to port 80 of the pod. In another terminal:
 
 ```bash title="Terminal"
 kubectl exec demo -- nginx -v
@@ -94,20 +94,22 @@ nginx version: nginx/1.27.5
 
 ## Why you rarely create pods directly
 
-A pod you create directly has no caretaker. If the node it runs on dies, or you delete the pod, it is gone and isn't recreated. That is why real applications are almost always run through a pod manager like a Deployment, covered in the chapter [Deployment](../deployment/).
+Nobody looks after a pod that you create directly. If its node dies, or you delete the pod, it's gone, and nothing creates it again. That's why you almost always run real applications through something that manages pods, like a Deployment. The chapter [Deployment](../deployment/) covers it.
 
 ```bash title="Terminal"
 kubectl delete pod demo
 ```
 
 <Aside>
-Pods are short lived. Their IP address changes every time a pod is recreated, so other applications should never store a pod IP address. For a fixed address, use a Service.
+Pods don't live long. Each time a pod is created again, it gets a new IP address, so other applications should never store the IP address of a pod. For a fixed address, use a Service.
 </Aside>
 
 ## Summary
 
-- A pod is the smallest unit in Kubernetes, with one or more containers that share an IP address and a node.
-- A manifest is made of `apiVersion`, `kind`, `metadata`, and `spec`.
-- The pod phases are `Pending`, `Running`, `Succeeded`, and `Failed`.
-- `kubectl port-forward` and `kubectl exec` are used to reach a pod from your laptop.
-- A pod created directly isn't recreated when it is lost, so applications run through a Deployment.
+A pod is the smallest unit in Kubernetes. It has one or more containers that share an IP address and a node. A manifest has the parts `apiVersion`, `kind`, `metadata`, and `spec`. The pod phases are `Pending`, `Running`, `Succeeded`, and `Failed`, and you can reach a pod from your laptop with `kubectl port-forward` and `kubectl exec`.
+
+If you create a pod directly and it's lost, nothing brings it back. So run your applications through a Deployment.
+
+---
+
+**Reviewer's Note:** The table of phases leaves out a fifth one, `Unknown`. You see it when the control plane can't reach the node of the pod, for example because the network is down.

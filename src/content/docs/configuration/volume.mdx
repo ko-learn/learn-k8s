@@ -7,11 +7,11 @@ sidebar:
 
 import { Aside } from '@astrojs/starlight/components';
 
-Files that a container writes into its own filesystem are lost when the container restarts. For data that has to last, or that is shared between containers, you need a volume.
+A hotel room gets cleaned out after every guest. If you want to keep something, you put it in the safe downstairs. A container is that hotel room. The files that it writes into its own filesystem are gone when the container restarts. If data has to last, or if containers have to share it, you need a volume.
 
 ## emptyDir: sharing temporary files
 
-An `emptyDir` is created empty when the pod starts and deleted when the pod goes away. It survives restarts of the containers inside, and several containers in the same pod can share it:
+An `emptyDir` starts empty when the pod starts, and it's deleted when the pod goes away. It survives restarts of the containers inside, and several containers in the same pod can share it:
 
 ```yaml title="pod-emptydir.yaml"
 apiVersion: v1
@@ -48,11 +48,11 @@ Mon Dec 14 02:41:05 UTC 2026
 Mon Dec 14 02:41:10 UTC 2026
 ```
 
-The `reader` container sees the file written by `writer` because both mount the same volume.
+The `reader` container sees the file that `writer` wrote, because both mount the same volume.
 
 ## PersistentVolumeClaim
 
-For data that has to survive even when the pod is deleted, the pod asks for storage through a PersistentVolumeClaim (PVC):
+Some data has to survive even when the pod is deleted. For that, the pod asks for storage through a PersistentVolumeClaim (PVC):
 
 ```yaml title="pvc.yaml"
 apiVersion: v1
@@ -67,7 +67,7 @@ spec:
       storage: 1Gi
 ```
 
-A PVC only holds a request: a size and an access mode. The StorageClass in the cluster then creates the real PersistentVolume (PV), for example a disk at a cloud provider or a folder on the node in a kind cluster.
+A PVC is only a request, with a size and an access mode. The StorageClass in the cluster then creates the real PersistentVolume (PV). That can be a disk at a cloud provider, or a folder on the node in a kind cluster.
 
 ```bash title="Terminal"
 kubectl apply -f pvc.yaml
@@ -80,7 +80,7 @@ NAME        STATUS    VOLUME   CAPACITY   ACCESS MODES   STORAGECLASS   AGE
 data-shop   Pending                                      standard       4s
 ```
 
-The `Pending` status in kind is normal: the StorageClass `standard` only creates the volume once a pod uses the PVC. The pod uses it through `volumes`:
+The `Pending` status is normal in kind. The StorageClass `standard` only creates the volume once a pod uses the PVC. The pod uses it through `volumes`:
 
 ```yaml title="volume-pvc.yaml"
 volumes:
@@ -97,25 +97,24 @@ volumes:
 
 ## StatefulSet
 
-A Deployment with three replicas that use one `ReadWriteOnce` PVC will have trouble: the three pods fight over the same disk. Databases and similar apps use a StatefulSet, which gives every pod:
+If a Deployment has three replicas and one `ReadWriteOnce` PVC, you'll get trouble, because the three pods fight over the same disk. Databases and similar apps use a StatefulSet, which gives every pod:
 
-- a fixed, ordered name: `postgres-0`, `postgres-1`, `postgres-2`;
+- a fixed name with a number: `postgres-0`, `postgres-1`, `postgres-2`;
 - its own PVC through `volumeClaimTemplates`;
-- an orderly start and stop sequence.
+- a fixed order for starting and stopping.
 
-If `postgres-1` is recreated, it comes back with the same name and the same disk.
+If `postgres-1` is created again, it comes back with the same name and the same disk.
 
 <Aside type="caution">
-Deleting a StatefulSet or a Deployment doesn't delete its PVC, but deleting the PVC can delete the data, depending on the `reclaimPolicy` of the StorageClass, which is usually `Delete`. Check with `kubectl get storageclass` before deleting any PVC.
+If you delete a StatefulSet or a Deployment, its PVC stays. But if you delete the PVC, you may lose the data too. That depends on the `reclaimPolicy` of the StorageClass, which is usually `Delete`. Check it with `kubectl get storageclass` before you delete any PVC.
 </Aside>
 
 <Aside type="tip" title="If an AI agent does the work">
-If an agent runs `kubectl delete` to clean up the cluster, ask it to show `kubectl get pvc -A` first, and make sure no PVC holding important data is on the list to be deleted.
+If an agent wants to run `kubectl delete` to clean up the cluster, ask it to show `kubectl get pvc -A` first. Make sure that no PVC with important data is on the list of things to delete.
 </Aside>
 
 ## Summary
 
-- A container's filesystem is temporary. Data that has to last needs a volume.
-- `emptyDir` is for sharing files between containers while the pod lives.
-- A PersistentVolumeClaim asks for permanent storage, and the StorageClass creates the volume.
-- A StatefulSet gives each pod a fixed name and its own disk, which suits databases.
+The filesystem of a container is temporary, so data that has to last needs a volume. Use `emptyDir` to share files between containers while the pod lives. Use a PersistentVolumeClaim to ask for permanent storage, and the StorageClass creates the volume for you.
+
+A StatefulSet gives each pod a fixed name and its own disk, and that's what databases need.

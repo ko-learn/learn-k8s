@@ -7,11 +7,11 @@ sidebar:
 
 import { Aside } from '@astrojs/starlight/components';
 
-Manifests for staging and production are usually almost the same: the only differences are the number of replicas, the image tag, and the namespace. Copying all the YAML for each environment gets messy fast. Kustomize, which is already inside `kubectl`, solves it with a base and overlays.
+A tailor starts from one pattern, then makes the sleeves longer for one customer and shorter for the next. The manifests for staging and production are usually almost the same too. Only the number of replicas, the image tag, and the namespace are different. If you copy all the YAML for each environment, it gets messy fast. Kustomize, which is already part of `kubectl`, solves this with a base and overlays.
 
 ## The base
 
-The base holds the manifests that are the same in every environment, plus a `kustomization.yaml` file that lists them:
+The base holds the manifests that are the same in every environment. It also has a `kustomization.yaml` file that lists them:
 
 ```yaml title="base/deployment.yaml"
 apiVersion: apps/v1
@@ -54,7 +54,7 @@ labels:
       team: shop
 ```
 
-`kubectl kustomize` combines everything and prints the result without sending anything to the cluster:
+`kubectl kustomize` puts everything together and prints the result, but it sends nothing to the cluster:
 
 ```bash
 kubectl kustomize base
@@ -94,11 +94,11 @@ spec:
         name: web
 ```
 
-The label `team: shop` is added to both objects at once.
+Kustomize added the label `team: shop` to both objects at once.
 
 ## Overlays
 
-An overlay takes the base and changes certain parts. The production overlay below changes the namespace, the image tag, and the number of replicas:
+An overlay takes the base and changes a few parts of it. The production overlay below changes the namespace, the image tag, and the number of replicas:
 
 ```yaml title="overlays/production/kustomization.yaml"
 resources:
@@ -160,13 +160,13 @@ spec:
         name: web
 ```
 
-A patch file only needs the parts that change, plus `kind` and `name` so Kustomize knows which object to patch.
+A patch file only needs the parts that change, and `kind` and `name`, so that Kustomize knows which object to patch.
 
-Notice that the base doesn't change. `base/deployment.yaml` still says `replicas: 1` and `nginx:1.27`, but the overlay output shows four replicas and `nginx:1.28`. That is why a staging overlay can use the same base, with its own replica count and image tag.
+Notice that the base doesn't change. `base/deployment.yaml` still says `replicas: 1` and `nginx:1.27`, but the output of the overlay shows four replicas and `nginx:1.28`. So a staging overlay can use the same base, with its own number of replicas and its own image tag.
 
-The order of work is simple. Kustomize reads all resources from the base, applies transformations such as `namespace`, `images`, and `labels`, then applies the patches. The final result is printed as plain YAML, so you can always check it before sending it to the cluster. A good habit: run `kubectl kustomize` every time you finish changing an overlay, and read the result before running `apply -k`.
+Kustomize works in a simple order. It reads all resources from the base, applies changes such as `namespace`, `images`, and `labels`, then applies the patches. It prints the final result as plain YAML, so you can always check it before you send it to the cluster. Here's a good habit: every time you finish changing an overlay, run `kubectl kustomize` and read the result before you run `apply -k`.
 
-Another advantage over copying YAML: if you add a sidecar container to the base, every environment gets it right away. No file is left behind without the update.
+There's another advantage over copying YAML. If you add a sidecar container to the base, every environment gets it right away, and you can't forget to update a file.
 
 ## Applying
 
@@ -174,7 +174,7 @@ Another advantage over copying YAML: if you add a sidecar container to the base,
 kubectl apply -k overlays/production
 ```
 
-The option `-k` makes `kubectl` run Kustomize and then apply the result. The folder structure usually looks like this:
+With the option `-k`, `kubectl` runs Kustomize and then applies the result. The folders usually look like this:
 
 ```text title="Folder structure"
 base/
@@ -190,12 +190,15 @@ overlays/
 ```
 
 <Aside type="tip" title="If an AI agent does the work">
-If an agent changes the base or an overlay, run `kubectl kustomize overlays/production > before.yaml` on the old version and `kubectl kustomize overlays/production > after.yaml` on the new one, then `diff before.yaml after.yaml`. A change in the base reaches every environment, so check the other overlays too.
+If an agent changes the base or an overlay, compare the result before and after. Run `kubectl kustomize overlays/production > before.yaml` on the old version and `kubectl kustomize overlays/production > after.yaml` on the new one, then `diff before.yaml after.yaml`. A change in the base reaches every environment, so check the other overlays too.
 </Aside>
 
 ## Summary
 
-- The base keeps the shared manifests, and overlays keep the differences per environment.
-- `kubectl kustomize <folder>` prints the combined result without touching the cluster.
-- `namespace`, `images`, `labels`, and `patches` change manifests without copying YAML.
-- `kubectl apply -k <folder>` applies the Kustomize result to the cluster.
+The base keeps the manifests that all environments share, and overlays keep the differences. With `namespace`, `images`, `labels`, and `patches`, you change manifests without copying YAML.
+
+`kubectl kustomize <folder>` prints the combined result and doesn't touch the cluster. `kubectl apply -k <folder>` applies it.
+
+---
+
+**Reviewer's Note:** The real order inside Kustomize is the other way around for patches. Within one `kustomization.yaml`, it applies `patches` first, and then `namespace`, `labels`, and `images`. You notice this when a patch changes the same field: if a patch sets an image and `images` names the same image, the value from `images` wins.

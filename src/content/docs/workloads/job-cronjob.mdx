@@ -7,11 +7,11 @@ sidebar:
 
 import { Aside } from '@astrojs/starlight/components';
 
-A Deployment is built for programs that have to keep running. A database migration, sending a daily report, or cleaning out old files all have an end. For work like that, Kubernetes offers Jobs and CronJobs.
+A shop has a cashier who works all day, and a cleaner who comes, does the job, and leaves. A Deployment is for cashiers: programs that have to keep running. But a database migration, a daily report, or cleaning up old files all have an end. For work like that, Kubernetes has Jobs and CronJobs.
 
 ## Job
 
-A Job runs a pod until it finishes successfully. If the container stops with an error, the Job makes a new attempt. Make the skeleton:
+A Job runs a pod until it finishes successfully. If the container stops with an error, the Job tries again. Make the skeleton:
 
 ```bash
 kubectl create job db-migration --image=busybox:1.37 --dry-run=client -o yaml -- sh -c 'echo migration done'
@@ -38,11 +38,11 @@ spec:
 status: {}
 ```
 
-Options for `kubectl` go before `--`, and everything after it becomes the command for the container. Without that separator, `kubectl` may mistake part of your command for its own options. Notice `restartPolicy: Never` in the result: a pod that belongs to a Job may not use `Always`, because the pod is supposed to stop.
+Options for `kubectl` go before `--`, and everything after it becomes the command for the container. Without that separator, `kubectl` may read a part of your command as its own options. Notice `restartPolicy: Never` in the result. A pod in a Job may not use `Always`, because the pod is supposed to stop.
 
 ## Setting retries and time limits
 
-The tidied manifest, with a few important settings:
+Here's the cleaned-up manifest, with a few important settings:
 
 ```yaml title="job.yaml"
 apiVersion: batch/v1
@@ -83,7 +83,7 @@ migration done
 
 ## CronJob
 
-A CronJob creates a new Job on a schedule in cron format: minute, hour, day of the month, month, and day of the week.
+A CronJob creates a new Job on a schedule. The schedule is in cron format: minute, hour, day of the month, month, and day of the week.
 
 ```bash
 kubectl create cronjob daily-report --image=busybox:1.37 --schedule='30 1 * * *' --dry-run=client -o yaml -- sh -c 'echo sending report'
@@ -115,27 +115,26 @@ spec:
 status: {}
 ```
 
-The schedule `30 1 * * *` means every day at 01:30. The time zone follows the control plane, usually UTC. To use another time zone, fill in the field `spec.timeZone`, for example `Asia/Jakarta`.
+The schedule `30 1 * * *` means every day at 01:30. The time zone is that of the control plane, usually UTC. For another time zone, fill in the field `spec.timeZone`, for example `Asia/Jakarta`.
 
-A few CronJob settings that are often used:
+You'll often use these CronJob settings:
 
 - `concurrencyPolicy: Forbid` skips a new run if the previous Job is still running.
-- `startingDeadlineSeconds` limits how late a run may still be started.
-- `successfulJobsHistoryLimit` and `failedJobsHistoryLimit` set how many old Jobs are kept.
+- `startingDeadlineSeconds` limits how late a run may still start.
+- `successfulJobsHistoryLimit` and `failedJobsHistoryLimit` set how many old Jobs the cluster keeps.
 
-To try a CronJob without waiting for its schedule, create a Job from the CronJob by hand:
+You don't have to wait for the schedule to try a CronJob. Create a Job from it by hand:
 
 ```bash title="Terminal"
 kubectl create job test-report --from=cronjob/daily-report
 ```
 
 <Aside type="caution">
-A Job can run more than once: on a retry, or when a CronJob is late and catches up. Write the task so it is safe to run twice, for example a migration that first checks whether the change already exists.
+A Job can run more than once: when it retries, or when a CronJob is late and catches up. Write the task so that it's safe to run twice. For example, a migration first checks whether the change is already there.
 </Aside>
 
 ## Summary
 
-- A Job runs a pod until it finishes and repeats on failure, up to `backoffLimit`.
-- `activeDeadlineSeconds` limits the time, and `ttlSecondsAfterFinished` cleans up finished Jobs.
-- A CronJob makes Jobs on a cron schedule, with UTC as the default time zone.
-- The task in a Job must be safe to run more than once.
+A Job runs a pod until it finishes, and it tries again on failure, up to `backoffLimit`. `activeDeadlineSeconds` limits the time, and `ttlSecondsAfterFinished` cleans up finished Jobs. A CronJob makes Jobs on a cron schedule, with UTC as the usual time zone.
+
+The task in a Job must be safe to run more than once.

@@ -7,11 +7,11 @@ sidebar:
 
 import { Aside } from '@astrojs/starlight/components';
 
-Changing the version of an application that is serving users is the riskiest moment. Kubernetes makes it safer with gradual updates: new Pods are started a few at a time while the old ones are stopped, and you can go back if something goes wrong.
+When you repaint a bridge, you close one lane at a time, so the traffic keeps moving. If the new paint is bad, you stop and go back. It's risky to change the version of an application while people use it. Kubernetes makes this safer with gradual updates. It starts a few new Pods at a time, stops the old ones, and lets you go back if something goes wrong.
 
 ## Triggering a rollout
 
-Any change to the Pod template, such as changing the image, triggers a new rollout. The most common way: change the image, then watch.
+Any change to the Pod template starts a new rollout, for example when you change the image. That's also the most common way: change the image, then watch.
 
 ```bash title="kubectl"
 kubectl set image deployment/shop-api api=shop-api:1.5.0
@@ -24,11 +24,11 @@ Waiting for deployment "shop-api" rollout to finish: 2 out of 3 new replicas hav
 deployment "shop-api" successfully rolled out
 ```
 
-That message shows new Pods replacing the old ones one by one. The service keeps serving the whole time, because some of the old Pods are still alive.
+The messages show how new Pods replace the old ones one by one. The service keeps answering the whole time, because some of the old Pods are still alive.
 
 ## Update strategy
 
-Speed and safety are set through `maxSurge` and `maxUnavailable`. `maxSurge` is how many extra Pods may be created above the wanted number, and `maxUnavailable` is how many Pods may be unavailable during the update.
+You control the speed and the safety with `maxSurge` and `maxUnavailable`. `maxSurge` is how many extra Pods Kubernetes may create above the number you want. `maxUnavailable` is how many Pods may be missing during the update.
 
 ![Rolling update flow](../../../assets/diagrams/rollout-flow.svg)
 
@@ -42,11 +42,11 @@ spec:
       maxUnavailable: 0
 ```
 
-With `maxUnavailable: 0`, full capacity is kept: a new Pod has to be ready before an old one is stopped. The key to safety is the readiness probe, because Kubernetes only counts a new Pod as ready after its probe passes. Without a correct probe, a broken Pod can be counted as healthy.
+With `maxUnavailable: 0`, you never lose capacity: a new Pod has to be ready before an old one stops. The readiness probe is what makes this safe, because Kubernetes only counts a new Pod as ready after its probe passes. Without a correct probe, a broken Pod can count as healthy.
 
 ## History and rollback
 
-Kubernetes keeps a revision history. Look at it with `rollout history`, and go back to the previous revision with `rollout undo`.
+Kubernetes keeps a history of revisions. Look at it with `rollout history`, and go back to the previous revision with `rollout undo`.
 
 ```bash title="kubectl"
 kubectl rollout history deployment/shop-api
@@ -63,23 +63,26 @@ deployment.apps/shop-api rolled back
 deployment "shop-api" successfully rolled out
 ```
 
-A rollback brings back the Pods of the previous version in the same gradual way. In an incident, this command is often the first mitigation: restore first, investigate later.
+A rollback brings back the Pods of the previous version, in the same gradual way. During an incident, this command is often the first thing to do: get the service working again now, and look for the cause later.
 
 ## A stuck rollout
 
-If the new Pods never become ready, the rollout stops halfway and keeps the old Pods. The service stays up, but the release doesn't finish. Check with `kubectl describe` and `kubectl logs` on the new Pod to see whether the image is wrong, the probe fails, or resources are short. Set `progressDeadlineSeconds` so the rollout is marked as failed after a set time and your tooling can react.
+If the new Pods never become ready, the rollout stops halfway and keeps the old Pods. The service stays up, but the release doesn't finish. Check the new Pod with `kubectl describe` and `kubectl logs`. Is the image wrong, does the probe fail, or are there not enough resources? Set `progressDeadlineSeconds`, so that Kubernetes marks the rollout as failed after a set time and your tools can react.
 
 ## Record the cause
 
-Fill in the annotation `kubernetes.io/change-cause` at release time so the history holds a reason instead of `<none>`. The team reading the history during an incident will thank you.
+Fill in the annotation `kubernetes.io/change-cause` when you release. Then the history shows a reason and not just `<none>`. The people who read that history during an incident will thank you.
 
 <Aside type="tip" title="If an AI agent does the work">
-Check the manifest an agent wrote: there should be a readiness probe, a sensible `maxUnavailable`, and an image with a fixed version tag, not `latest`. Before a release, ask which rollback command it would use if the release fails.
+Check the manifest that an agent wrote. It should have a readiness probe, a sensible `maxUnavailable`, and an image with a fixed version tag, not `latest`. Before a release, ask the agent which rollback command it would use if the release fails.
 </Aside>
 
 ## Summary
 
-- A change to the Pod template triggers a gradual rollout that you watch with `rollout status`.
-- `maxSurge` and `maxUnavailable` set the speed and safety of an update.
-- `rollout undo` goes back to the previous revision, the first mitigation when a release goes wrong.
-- A correct readiness probe stops a broken Pod from being counted as healthy, and the cause should be recorded in the history.
+A change to the Pod template starts a gradual rollout, and you watch it with `rollout status`. `maxSurge` and `maxUnavailable` set how fast and how safe the update is. A correct readiness probe stops a broken Pod from counting as healthy.
+
+When a release goes wrong, use `rollout undo` first to go back to the previous revision. And write the reason for each change in the history.
+
+---
+
+**Reviewer's Note:** `rollout undo` only brings back the Pod template (image, environment variables, probes). It doesn't undo changes to a ConfigMap, a Secret, or your database. If a release also ran a database migration, check that the old version still works with the new schema before you roll back.

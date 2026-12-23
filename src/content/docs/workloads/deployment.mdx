@@ -7,11 +7,11 @@ sidebar:
 
 import { Aside } from '@astrojs/starlight/components';
 
-A Deployment is the most common way to run an application on Kubernetes. It keeps the number of pods the way you want and replaces old pods with a new version step by step.
+A coach makes sure there are always eleven players on the field, and swaps tired players one at a time so the game goes on. A Deployment does that with pods. It's the most common way to run an application on Kubernetes. It keeps the number of pods the way you want, and it replaces old pods with a new version step by step.
 
 ## Making a manifest skeleton
 
-Writing YAML from scratch makes typos easy. kubectl can make the skeleton for you without sending anything to the cluster, thanks to the option `--dry-run=client`:
+If you write YAML from scratch, it's easy to make typos. kubectl can write the skeleton for you. With the option `--dry-run=client`, it sends nothing to the cluster:
 
 ```bash
 kubectl create deployment shop-web --image=nginx:1.27 --replicas=3 --port=80 \
@@ -45,7 +45,7 @@ spec:
 status: {}
 ```
 
-Save that output to a file by adding `> deployment.yaml`, then tidy it up. The fields `status: {}`, `strategy: {}`, `resources: {}`, and `creationTimestamp: null` can be removed. The result looks roughly like this:
+Add `> deployment.yaml` to save that output to a file, then clean it up. You can remove the fields `status: {}`, `strategy: {}`, `resources: {}`, and `creationTimestamp: null`. The result looks roughly like this:
 
 ```yaml title="deployment.yaml"
 apiVersion: apps/v1
@@ -71,7 +71,7 @@ spec:
             - containerPort: 80
 ```
 
-The `template` part holds the mold for the pod. The `selector` tells the Deployment which pods are its own, the pods with the label `app: shop-web`. The labels in `selector` and in `template` must match.
+The `template` part is the model for each pod. The `selector` tells the Deployment which pods are its own: the pods with the label `app: shop-web`. The labels in `selector` and in `template` must match.
 
 ## Deployment, ReplicaSet, and pods
 
@@ -93,13 +93,13 @@ pod/shop-web-7c9d8b6f5d-fm4tx   1/1     Running   0          20s
 pod/shop-web-7c9d8b6f5d-wq9hl   1/1     Running   0          20s
 ```
 
-A Deployment doesn't create pods itself. It creates a ReplicaSet, and the ReplicaSet keeps the number of pods. A pod name is made from the Deployment name, a template code, and a random suffix.
+A Deployment doesn't create pods itself. It creates a ReplicaSet, and the ReplicaSet keeps the number of pods. The name of a pod has three parts: the name of the Deployment, a code for the template, and a random ending.
 
-Try deleting one pod. Within a few seconds the ReplicaSet creates a replacement, because the count has dropped below three.
+Try to delete one pod. Within a few seconds, the ReplicaSet creates a new one, because the count has dropped below three.
 
 ## Rolling update
 
-The picture below shows pods of the new version replacing the old pods one by one.
+The picture below shows how pods of the new version replace the old pods one by one.
 
 ![Rolling update in a Deployment](../../../assets/diagrams/rolling-update.svg)
 
@@ -120,11 +120,11 @@ Waiting for deployment "shop-web" rollout to finish: 1 old replicas are pending 
 deployment "shop-web" successfully rolled out
 ```
 
-The Deployment makes a new ReplicaSet for the new version, then raises the number of new pods while lowering the old ones bit by bit. By default, during that process the number of pods may go 25% above the target (`maxSurge`) and 25% below it (`maxUnavailable`). Users keep being served throughout the release.
+The Deployment makes a new ReplicaSet for the new version. Then it adds new pods and removes old ones, bit by bit. By default, the number of pods may go 25% above the target (`maxSurge`) and 25% below it (`maxUnavailable`) while this happens. So your users can keep using the application during the whole release.
 
 ## Going back to the previous version
 
-The old ReplicaSet isn't deleted, only scaled down to zero. That is why going back to the previous version can be done quickly:
+The Deployment doesn't delete the old ReplicaSet. It only scales it down to zero. That's why you can go back to the previous version quickly:
 
 ```bash title="Terminal"
 kubectl rollout history deployment/shop-web
@@ -140,19 +140,22 @@ REVISION  CHANGE-CAUSE
 deployment.apps/shop-web rolled back
 ```
 
-By default, a Deployment keeps 10 old ReplicaSets, set through `revisionHistoryLimit`.
+By default, a Deployment keeps 10 old ReplicaSets. You can change that with `revisionHistoryLimit`.
 
 <Aside type="caution">
-Avoid the `latest` tag for images. If the manifest keeps saying `latest`, Kubernetes sees no change when you release a new image, and different pods can run different versions depending on when the image was pulled. Use a clear version tag, like `1.28` or a commit hash.
+Avoid the `latest` tag for images. If the manifest always says `latest`, Kubernetes sees no change when you release a new image. Different pods can then run different versions, depending on when each one pulled the image. Use a clear version tag, like `1.28` or a commit hash.
 </Aside>
 
 <Aside type="tip" title="If an AI agent does the work">
-If an agent changes a Deployment manifest, run `kubectl diff -f deployment.yaml` before `apply` to see the change that will happen in the cluster. After `apply`, run `kubectl rollout status deployment/shop-web` and make sure the last line is `successfully rolled out`.
+If an agent changes a Deployment manifest, run `kubectl diff -f deployment.yaml` before `apply`, so you see what will change in the cluster. After `apply`, run `kubectl rollout status deployment/shop-web` and make sure that the last line is `successfully rolled out`.
 </Aside>
 
 ## Summary
 
-- A Deployment keeps the number of pods through a ReplicaSet, and creates new pods when some go missing.
-- `kubectl create deployment ... --dry-run=client -o yaml` makes a manifest skeleton without touching the cluster.
-- Changing the image triggers a rolling update: old pods are replaced by new pods step by step.
-- `kubectl rollout status` watches a release, and `kubectl rollout undo` goes back to the previous version.
+A Deployment keeps the number of pods through a ReplicaSet, and creates new pods when some are missing. With `kubectl create deployment ... --dry-run=client -o yaml`, you get a manifest skeleton without touching the cluster.
+
+If you change the image, a rolling update starts: new pods replace old pods step by step. Watch a release with `kubectl rollout status`, and go back to the previous version with `kubectl rollout undo`.
+
+---
+
+**Reviewer's Note:** A rolling update alone doesn't promise that no request fails. Without a readiness probe, Kubernetes sends traffic to a new pod as soon as its container starts, even if the app isn't ready yet. Add a readiness probe (see the chapter about probes) before you rely on this.

@@ -7,7 +7,7 @@ sidebar:
 
 import { Aside } from '@astrojs/starlight/components';
 
-When an application on Kubernetes doesn't work, the clues are spread over a few places: the pod status, events, and container logs. This chapter puts the steps in an order that finds them.
+A doctor doesn't start with surgery. They look at you, ask questions, then run tests. Do the same when an application on Kubernetes doesn't work. The clues are in a few different places: the status of the pod, the events, and the logs of the container. This chapter puts the steps in an order that finds them.
 
 ## 1. Look at the pod status
 
@@ -22,7 +22,7 @@ shop-web-7c9d8b6f5d-8kzq2   0/1     ImagePullBackOff   0             4m
 shop-db-0                   0/1     Pending            0             4m
 ```
 
-The `STATUS` column usually already points the way:
+The `STATUS` column usually already points you in the right direction:
 
 | Status | Meaning | Check this |
 |---|---|---|
@@ -34,7 +34,7 @@ The `STATUS` column usually already points the way:
 
 ## 2. describe and events
 
-`kubectl describe` shows the details of a pod, and the most useful part is at the very bottom: `Events`.
+`kubectl describe` shows the details of a pod. You'll find the most useful part at the very bottom: `Events`.
 
 ```bash title="Terminal"
 kubectl describe pod shop-web-7c9d8b6f5d-8kzq2
@@ -50,7 +50,7 @@ Events:
   Warning  Failed     2m (x4 over 4m)    kubelet            Failed to pull image "nginx:1.72": not found
 ```
 
-The tag `1.72` is a typo of `1.27`. To see the events of a whole namespace in order:
+The tag `1.72` is a typo. It should be `1.27`. To see all events of a namespace in order:
 
 ```bash title="Terminal"
 kubectl get events --sort-by=.lastTimestamp
@@ -66,7 +66,7 @@ kubectl logs shop-api-5d9c8b7f6-2xk4p --previous
 Error: environment variable DATABASE_URL is required
 ```
 
-For a pod that keeps crashing, the logs of the current container are often still empty. The option `--previous` shows the logs of the container that just died, which usually hold the cause. Other useful options: `-f` to follow the logs, `--tail=50`, and `-c <name>` to pick a container when the pod has more than one.
+When a pod keeps crashing, the logs of the current container are often still empty. With the option `--previous`, you see the logs of the container that just died, and they usually show the cause. Other useful options are `-f` to follow the logs, `--tail=50`, and `-c <name>` to pick a container when the pod has more than one.
 
 ## 4. Going inside
 
@@ -76,7 +76,7 @@ If the logs aren't enough, run a command directly in the container:
 kubectl exec -it shop-api-5d9c8b7f6-2xk4p -- sh
 ```
 
-Many production images have no shell at all. For those, `kubectl debug` attaches a temporary container full of tools to the running pod:
+Many production images have no shell at all. For those, use `kubectl debug`. It attaches a temporary container full of tools to the running pod:
 
 ```bash title="Terminal"
 kubectl debug -it shop-api-5d9c8b7f6-2xk4p --image=busybox:1.37 --target=api
@@ -84,15 +84,18 @@ kubectl debug -it shop-api-5d9c8b7f6-2xk4p --image=busybox:1.37 --target=api
 
 ## 5. Check the network side
 
-If the pod is healthy but the application can't be reached, move on to the Service: check its endpoints as in the chapter [Service](../../networking/service/), then test from another pod with `wget` or `curl` to the Service name.
+Maybe the pod is healthy, but you still can't reach the application. Then look at the Service. Check its endpoints as in the chapter [Service](../../networking/service/), then test from another pod with `wget` or `curl` to the name of the Service.
 
 <Aside type="tip" title="If an AI agent does the work">
-Ask the agent to include the output of `kubectl describe pod` (the `Events` part) and `kubectl logs --previous` before it proposes a fix. If it suggests raising the memory limit, first check that `lastState.terminated.reason` really is `OOMKilled`.
+Ask the agent to show the output of `kubectl describe pod` (the `Events` part) and `kubectl logs --previous` before it suggests a fix. If it wants to raise the memory limit, first check that `lastState.terminated.reason` really is `OOMKilled`.
 </Aside>
 
 ## Summary
 
-- Start with `kubectl get pods`: the `STATUS` column shows where to look.
-- `kubectl describe` and the `Events` section explain scheduling and image pull problems.
-- `kubectl logs --previous` shows why a container keeps crashing.
-- `kubectl exec` and `kubectl debug` are for looking from inside the pod.
+Start with `kubectl get pods`, because the `STATUS` column shows you where to look. Use `kubectl describe` and its `Events` section for problems with scheduling and with pulling images. Use `kubectl logs --previous` to see why a container keeps crashing.
+
+If you need to look from inside the pod, use `kubectl exec` and `kubectl debug`.
+
+---
+
+**Reviewer's Note:** `kubectl exec` only works while the container is running. The example uses a pod in `CrashLoopBackOff`, so the command often fails there with "container not found" or a similar message. In that case, rely on `logs --previous`, or start a copy of the pod with another command: `kubectl debug <pod> -it --copy-to=debug-copy --container=api -- sh`.

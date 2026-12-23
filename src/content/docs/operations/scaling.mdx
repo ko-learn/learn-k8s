@@ -7,7 +7,7 @@ sidebar:
 
 import { Aside } from '@astrojs/starlight/components';
 
-The number of visitors to an online shop at lunchtime can be ten times what it is at midnight. Kubernetes can add and remove pods to match the load, by hand or automatically.
+A supermarket opens more checkouts when the lines get long, and closes them when it's quiet. An online shop can have ten times more visitors at lunchtime than at midnight, so it needs the same trick. Kubernetes can add and remove pods to match the load, by hand or automatically.
 
 ## Manual scaling
 
@@ -22,17 +22,17 @@ NAME       READY   UP-TO-DATE   AVAILABLE   AGE
 shop-web   5/5     5            5           12m
 ```
 
-Manual scaling suits needs where you know the timing, for example adding pods before a discount campaign starts, then lowering them again afterward. This command changes `replicas` directly in the cluster. If the manifest in Git still says `replicas: 3`, the next apply puts it back to three. For a permanent change, edit the manifest.
+Scaling by hand is fine when you know the time in advance. For example, you add pods before a discount campaign starts, and remove them again afterward. This command changes `replicas` directly in the cluster. If the manifest in Git still says `replicas: 3`, the next apply puts it back to three. For a permanent change, edit the manifest.
 
 ## HorizontalPodAutoscaler
 
-The picture below shows the HPA adding and removing replicas as the load changes.
+The picture below shows how the HPA adds and removes replicas as the load changes.
 
 ![Horizontal Pod Autoscaler](../../../assets/diagrams/hpa-flow.svg)
 
 Image: [Kubernetes Authors](https://github.com/kubernetes/website), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
-The HorizontalPodAutoscaler (HPA) sets the number of replicas automatically from a metric, usually CPU usage:
+The HorizontalPodAutoscaler (HPA) sets the number of replicas automatically. It uses a metric, usually CPU usage:
 
 ```yaml title="hpa.yaml"
 apiVersion: autoscaling/v2
@@ -55,11 +55,11 @@ spec:
           averageUtilization: 70
 ```
 
-The 70% target is measured against the CPU `requests`, not against the capacity of the node. So the HPA only works if the container sets `requests.cpu`, as in the chapter [Resources and Probes](../../configuration/resource-probe/).
+The target of 70% is a part of the CPU `requests`, not of what the node can do. So the HPA only works if the container sets `requests.cpu`, as in the chapter [Resources and Probes](../../configuration/resource-probe/).
 
 ## How the HPA calculates
 
-The HPA compares the average usage with the target, then works out a new number of replicas. The formula: new replicas equal the current replicas times usage divided by target, rounded up.
+The HPA compares the average usage with the target, then works out a new number of replicas. The formula is simple: multiply the current replicas by the usage, divide by the target, and round up.
 
 ```js
 function newReplicas(current, usage, target, min, max) {
@@ -80,9 +80,9 @@ console.log('2 pods, CPU 10% :', newReplicas(2, 10, 70, 2, 10));
 2 pods, CPU 10% : 2
 ```
 
-The fourth example shows the lower limit: the calculation gives one pod, but `minReplicas` holds it at two. The third example hits the upper limit, so the 23 pods from the calculation are cut to ten. The result is always kept between `minReplicas` and `maxReplicas`. To stop it from going up and down too fast, the HPA waits about five minutes before removing pods.
+The fourth example shows the lower limit. The formula gives one pod, but `minReplicas` holds it at two. The third example hits the upper limit, so the formula gives 23 pods and you get ten. The result always stays between `minReplicas` and `maxReplicas`. And so the number doesn't jump up and down all the time, the HPA waits about five minutes before it removes pods.
 
-The HPA needs metrics-server to read CPU usage. In kind, metrics-server isn't installed, so `kubectl get hpa` shows the target as `<unknown>` until you install it.
+The HPA needs metrics-server to read the CPU usage. kind doesn't have metrics-server installed, so `kubectl get hpa` shows the target as `<unknown>` until you install it.
 
 ```bash title="Terminal"
 kubectl get hpa
@@ -95,7 +95,7 @@ shop-web   Deployment/shop-web   cpu: 23%/70%   2         10        2          5
 
 ## PodDisruptionBudget
 
-When a node is maintained or replaced, the pods on it are moved. A PodDisruptionBudget (PDB) makes sure that move doesn't push the number of pods below a limit:
+When someone updates or replaces a node, its pods have to move. A PodDisruptionBudget (PDB) makes sure that the number of pods doesn't drop below a limit while they move:
 
 ```yaml title="pdb.yaml"
 apiVersion: policy/v1
@@ -109,15 +109,18 @@ spec:
       app: shop-web
 ```
 
-With this PDB, `kubectl drain` waits for a new pod to be ready on another node before moving the next pod, so at least two `shop-web` pods are always serving.
+With this PDB, `kubectl drain` waits until a new pod is ready on another node before it moves the next one. So at least two `shop-web` pods are always there to answer.
 
 <Aside type="caution">
-Don't set `replicas` in the manifest of a Deployment that an HPA manages. Every time the manifest is applied, the number of pods is forced back to that value before the HPA adjusts it again.
+If an HPA manages a Deployment, don't set `replicas` in its manifest. Every time you apply the manifest, the number of pods jumps back to that value, until the HPA adjusts it again.
 </Aside>
 
 ## Summary
 
-- `kubectl scale` changes the number of replicas directly, but the manifest stays the source of truth.
-- The HPA works out replicas from usage compared with the target, within `minReplicas` and `maxReplicas`.
-- The HPA needs `requests.cpu` on the container and metrics-server in the cluster.
-- A PodDisruptionBudget keeps a minimum number of pods up while nodes are maintained.
+`kubectl scale` changes the number of replicas right away, but the manifest is still what counts in the long run. The HPA works out the replicas from the usage and the target, and stays between `minReplicas` and `maxReplicas`. For that, it needs `requests.cpu` on the container and metrics-server in the cluster.
+
+A PodDisruptionBudget keeps a minimum number of pods running while someone works on the nodes.
+
+---
+
+**Reviewer's Note:** A PodDisruptionBudget only protects against planned moves, such as `kubectl drain`. It can't help when a node crashes. Also be careful with `minAvailable` equal to the number of replicas: then no pod may ever move, and `kubectl drain` waits forever.

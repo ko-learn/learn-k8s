@@ -7,22 +7,22 @@ sidebar:
 
 import { Aside } from '@astrojs/starlight/components';
 
-Kubernetes runs containers across a group of machines and keeps them running the way you want. Before getting into commands and YAML, this chapter looks at what problem Kubernetes really solves.
+Think of the manager of a big restaurant. They don't cook. They make sure that there are always enough cooks, and when one goes home sick, they call another. Kubernetes does that for containers. It runs them across a group of machines and keeps them running the way you want. Before we get to commands and YAML, this chapter looks at the problem that Kubernetes really solves.
 
 ## From one server to many
 
-Picture an online shop app packaged as a container. On a single server, `docker run` is enough to start it. Problems begin when the app grows:
+Picture an online shop app in a container. On a single server, `docker run` is enough to start it. The problems begin when the app grows:
 
 - More visitors arrive, so the app needs ten copies on five servers.
 - One server dies in the middle of the night, and the copies on it have to move to another server.
-- A new version has to be released without the site going down for even a second.
-- A copy that is stuck has to be noticed and restarted automatically.
+- You have to release a new version, and the site can't go down for even a second.
+- When a copy hangs, something has to notice it and restart it automatically.
 
-Handling all of that with home-made scripts gets complicated fast. Kubernetes takes over this work: you hand it a group of machines, and it decides which container runs on which machine.
+If you handle all of that with your own scripts, it gets complicated fast. Kubernetes takes over this work. You give it a group of machines, and it decides which container runs on which machine.
 
 ## Declarative: write what you want, not the steps
 
-Kubernetes works differently from running commands one by one. You write down the state you want, for example "version 1.4 of the shop app must run as three copies", in a YAML file called a manifest. Kubernetes then keeps comparing the real state with that wish and fixes the difference.
+With Kubernetes, you don't run commands one by one. You write down the state you want, for example "version 1.4 of the shop app must run as three copies", in a YAML file called a manifest. Kubernetes then keeps comparing what's really there with what you want, and fixes the difference.
 
 ```yaml title="desired-state.yaml"
 apiVersion: apps/v1
@@ -44,7 +44,7 @@ spec:
           image: nginx:1.27
 ```
 
-If one copy dies, Kubernetes sees that only two are left and starts another. You don't have to write a "restart" command. The wish "there must be three" is enough.
+If one copy dies, Kubernetes sees that only two are left and starts another. You don't have to write a "restart" command. It's enough to say "there must be three".
 
 This pattern of comparing and fixing is called a reconciliation loop, and almost every part of Kubernetes works that way.
 
@@ -61,21 +61,20 @@ This pattern of comparing and fixing is called a reconciliation loop, and almost
 | Manifest | A YAML file that writes down what you want |
 | `kubectl` | The command line program for talking to the cluster |
 
-All of these terms are covered one by one in the next chapters.
+The next chapters cover all of these terms one by one.
 
 ## When you don't need Kubernetes yet
 
-Kubernetes solves the problem of people who run many services on many machines, and its cost is real: a lot of concepts, components to look after, and a different way of debugging.
+Kubernetes solves the problem of people who run many services on many machines, and you pay a real price for it. There are a lot of concepts to learn, parts to look after, and a different way of debugging.
 
-If your app is only one or two services, a platform like a managed container service, a PaaS, or one VM with Docker Compose often makes more sense. Kubernetes starts to pay off when a team runs many services, needs regular releases with no downtime, or your company already uses it.
+If your app is only one or two services, something simpler often makes more sense: a managed container service, a PaaS, or one VM with Docker Compose. Kubernetes starts to pay off when a team runs many services, when you need regular releases with no downtime, or when your company already uses it.
 
 <Aside>
-Learning Kubernetes is still useful even if your project doesn't use it. Many modern platforms, from serverless services to data platforms, are built on top of it, and its terms show up everywhere.
+It's still useful to learn Kubernetes, even if your project doesn't use it. Many modern platforms, from serverless services to data platforms, are built on top of it, and you'll see its terms everywhere.
 </Aside>
 
 ## Summary
 
-- Kubernetes runs containers on many machines and keeps them matching what you want.
-- You write the state you want in a YAML manifest, and Kubernetes keeps fixing the gap between the wish and reality.
-- The basic terms are cluster, node, pod, Deployment, Service, namespace, and `kubectl`.
-- For a small app, a simpler platform often makes more sense than Kubernetes.
+Kubernetes runs containers on many machines and keeps them the way you want them. You write the state you want in a YAML manifest, and Kubernetes keeps fixing the gap between that and reality. The basic terms are cluster, node, pod, Deployment, Service, namespace, and `kubectl`.
+
+For a small app, a simpler platform often makes more sense than Kubernetes.

@@ -7,7 +7,7 @@ sidebar:
 
 import { Aside } from '@astrojs/starlight/components';
 
-Installing third-party software like a database, monitoring, or an Ingress controller can take dozens of manifests. Helm wraps those manifests in one package called a chart, together with settings you can change.
+You can buy every screw and board for a shelf yourself, or you can buy a flat pack with everything in it and choose the color. Helm gives you flat packs for Kubernetes. To install software from others, like a database, monitoring, or an Ingress controller, you may need dozens of manifests. Helm puts them in one package called a chart, together with settings that you can change.
 
 ## Charts, values, and releases
 
@@ -18,11 +18,11 @@ Installing third-party software like a database, monitoring, or an Ingress contr
 | Release | One installation of a chart in the cluster, with a name of its own |
 | Repository | A place where charts are stored and downloaded |
 
-One chart can be installed several times under different release names, for example `redis-cache` and `redis-queue` from the same chart. How to install Helm is in the [Helm installation guide](https://helm.sh/docs/intro/install/).
+You can install one chart several times under different release names, for example `redis-cache` and `redis-queue` from the same chart. The [Helm installation guide](https://helm.sh/docs/intro/install/) shows how to install Helm.
 
 ## Installing a chart
 
-Many modern charts are stored in OCI registries, the same as container images:
+Many modern charts live in OCI registries, just like container images:
 
 ```bash title="Terminal"
 helm install cache oci://registry-1.docker.io/bitnamicharts/valkey \
@@ -36,7 +36,7 @@ NAME    NAMESPACE   REVISION   UPDATED                    STATUS     CHART      
 cache   shop        1          2026-12-14 09:41:12 +0700  deployed   valkey-2.4.1   8.1.3
 ```
 
-The option `--set` replaces one value. For many values, write your own values file:
+The option `--set` replaces one value. If you have many values, write your own values file:
 
 ```yaml title="values-cache.yaml"
 architecture: standalone
@@ -51,11 +51,11 @@ primary:
       memory: 128Mi
 ```
 
-The list of all values you can change is shown by `helm show values <chart>`.
+To see a list of all values that you can change, run `helm show values <chart>`.
 
 ## Looking before installing
 
-`helm template` renders a chart into plain manifests without touching the cluster. This is useful for checking what would really be created:
+`helm template` turns a chart into plain manifests and doesn't touch the cluster. Use it to check what Helm would really create:
 
 ```bash title="Terminal"
 helm template cache oci://registry-1.docker.io/bitnamicharts/valkey -f values-cache.yaml > output.yaml
@@ -93,19 +93,22 @@ Rollback was a success! Happy Helming!
 
 ## Helm or Kustomize
 
-The two are often used together. Helm fits installing third-party software that already has a chart. Kustomize fits the manifests of your own application, because its YAML stays ordinary YAML with no template language.
+Many teams use both. Helm is good for software from others that already has a chart. Kustomize is good for the manifests of your own application, because its YAML stays ordinary YAML, without a template language.
 
 <Aside type="caution">
-Pin the chart version with the option `--version` on every `install` and `upgrade`. Without it, Helm uses the latest version, and an upgrade you thought only changed one value can also raise the chart version, along with the big changes inside it.
+Pin the version of the chart with the option `--version` on every `install` and `upgrade`. Without it, Helm uses the latest version. Then you think that you only change one value, but the upgrade also brings a newer chart, with all the big changes in it.
 </Aside>
 
 <Aside type="tip" title="If an AI agent does the work">
-Before an agent runs `helm upgrade`, run `helm get values cache -n shop` to see the values in use, then compare them with the values file it changed. A value that was once installed through `--set` is lost if the next upgrade doesn't include it again.
+Before an agent runs `helm upgrade`, run `helm get values cache -n shop` to see the values in use. Then compare them with the values file that the agent changed. If someone once set a value with `--set`, and the next upgrade doesn't include it, that value is lost.
 </Aside>
 
 ## Summary
 
-- A chart holds manifest templates, values fill in those templates, and a release is the result of an installation.
-- `helm install` installs a chart, with values from `--set` or a values file.
-- `helm template` renders manifests without touching the cluster.
-- Every upgrade makes a new revision that can be restored with `helm rollback`.
+A chart holds templates for manifests, values fill in those templates, and a release is one installation of a chart. `helm install` installs a chart, with values from `--set` or from a values file. `helm template` shows you the manifests without touching the cluster.
+
+Every upgrade makes a new revision, and you can go back to an older one with `helm rollback`.
+
+---
+
+**Reviewer's Note:** In 2025, Bitnami changed its free offer. Many of the images with a version tag moved to a separate `bitnamilegacy` repository that gets no more updates, so an older Bitnami chart may fail with `ImagePullBackOff`. The Helm commands in this chapter stay the same, but check where a chart gets its images from before you use it in production.

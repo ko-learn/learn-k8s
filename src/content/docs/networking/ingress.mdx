@@ -7,11 +7,11 @@ sidebar:
 
 import { Aside } from '@astrojs/starlight/components';
 
-Making one `LoadBalancer` Service for every application is expensive, because every cloud load balancer is billed separately. Ingress uses one entry point for many HTTP applications, then picks the target Service by host name and path.
+A big office building has one front desk. You say who you want to see, and they send you to the right floor. Ingress is that front desk. It would be expensive to make one `LoadBalancer` Service for every application, because you pay for each cloud load balancer. Ingress uses one entry point for many HTTP applications. Then it picks the right Service by host name and path.
 
 ## Ingress and the Ingress controller
 
-An Ingress only holds rules. The Ingress controller runs them. It is a reverse proxy that runs inside the cluster and reads all Ingress objects. Examples are ingress-nginx, Traefik, or a controller from your cloud provider.
+An Ingress only holds rules. The Ingress controller carries them out. It's a reverse proxy that runs inside the cluster and reads all Ingress objects. Examples are ingress-nginx, Traefik, or a controller from your cloud provider.
 
 The picture below shows the path of a request from the client to the pod.
 
@@ -19,11 +19,11 @@ The picture below shows the path of a request from the client to the pod.
 
 Image: [Kubernetes Authors](https://github.com/kubernetes/website), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
-A new cluster has no controller yet. If you create an Ingress without one, the object is stored but nothing runs its rules. How to install ingress-nginx in kind is in the [kind Ingress guide](https://kind.sigs.k8s.io/docs/user/ingress/).
+A new cluster has no controller yet. If you create an Ingress without one, the cluster stores the object, but nothing carries out its rules. The [kind Ingress guide](https://kind.sigs.k8s.io/docs/user/ingress/) shows how to install ingress-nginx in kind.
 
 ## Host and path rules
 
-An Ingress skeleton can be made from the command line:
+You can make the skeleton of an Ingress from the command line:
 
 ```bash
 kubectl create ingress shop --class=nginx --rule='shop.local/*=shop-web:80' --rule='shop.local/api*=shop-api:80' --dry-run=client -o yaml
@@ -58,7 +58,7 @@ status:
   loadBalancer: {}
 ```
 
-The `*` at the end of a path means `pathType: Prefix`: every path that starts with `/api` goes to `shop-api`. Without the `*`, the path has to match exactly (`Exact`). The cleaned-up version:
+The `*` at the end of a path means `pathType: Prefix`: every path that starts with `/api` goes to `shop-api`. Without the `*`, the path has to match exactly (`Exact`). Here's the cleaned-up version:
 
 ```yaml title="ingress.yaml"
 apiVersion: networking.k8s.io/v1
@@ -87,7 +87,7 @@ spec:
                   number: 80
 ```
 
-If several paths match, the longest one is used. So `/api/products` goes to `shop-api`, and `/cart` goes to `shop-web`.
+If several paths match, the longest one wins. So `/api/products` goes to `shop-api`, and `/cart` goes to `shop-web`.
 
 ## Trying it from the laptop
 
@@ -104,7 +104,7 @@ shop   nginx   shop.local   localhost   80      15s
 {"products":[]}
 ```
 
-The `Host` header takes the place of DNS. Another way is to add the line `127.0.0.1 shop.local` to your laptop's hosts file. If the response is a 404 from nginx, the host or path in your request usually doesn't match any rule yet, so check the spelling of the host first before suspecting anything else.
+Here, the `Host` header does the job of DNS. You can also add the line `127.0.0.1 shop.local` to the hosts file of your laptop. If you get a 404 from nginx, the host or path in your request usually doesn't match any rule. Check the spelling of the host first, before you suspect anything else.
 
 ## TLS
 
@@ -118,15 +118,18 @@ spec:
       secretName: shop-tls
 ```
 
-The controller then serves HTTPS for that host. In a real cluster, the certificate is usually created and renewed automatically by cert-manager.
+The controller then serves HTTPS for that host. In a real cluster, cert-manager usually creates and renews the certificate automatically.
 
 <Aside>
-Kubernetes also has the Gateway API, a more complete successor to Ingress: it supports splitting traffic by percentage, headers, and protocols other than HTTP. Ingress is still supported and still the most widely used, but new projects are starting to move to the Gateway API.
+Kubernetes also has the Gateway API, which is meant to follow Ingress and can do more. It can split traffic by percentage and by headers, and it supports protocols other than HTTP. Ingress still works, and most people still use it, but new projects are starting to move to the Gateway API.
 </Aside>
 
 ## Summary
 
-- Ingress routes HTTP traffic to several Services through one entry point.
-- Ingress rules only run if the cluster has an Ingress controller.
-- Each rule picks a Service by host and path, and the longest path wins.
-- HTTPS is set up through the `tls` field that points to a Secret holding the certificate.
+Ingress sends HTTP traffic to several Services through one entry point. Its rules only work if the cluster has an Ingress controller. Each rule picks a Service by host and path, and the longest path wins.
+
+For HTTPS, use the `tls` field, which points to a Secret with the certificate.
+
+---
+
+**Reviewer's Note:** Two updates. The community project ingress-nginx has been retired, and it stopped getting regular releases and security fixes in March 2026. It's fine for this lab, but for a new production cluster, pick a maintained controller or the Gateway API. Also, `Prefix` compares whole path parts: `/api` matches `/api` and `/api/products`, but not `/apiv2`.

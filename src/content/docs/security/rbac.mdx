@@ -7,19 +7,19 @@ sidebar:
 
 import { Aside } from '@astrojs/starlight/components';
 
-Every request to the API server is checked twice: who sent it, and whether they are allowed to do it. RBAC (Role-Based Access Control) answers the second question.
+In an office with key cards, two questions matter at each door: whose card is it, and does it open this door? The API server asks the same two questions for every request. Who sent it, and may they do this? RBAC (Role-Based Access Control) answers the second one.
 
 ## The three parts of RBAC
 
-- Subject: who is asking. It can be a user, a group, or a ServiceAccount used by a program inside a pod.
+- Subject: who is asking. It can be a user, a group, or a ServiceAccount that a program inside a pod uses.
 - Role: a list of permissions, made of verbs (`get`, `list`, `create`, `delete`, and so on) on certain resources.
 - Binding: the link that gives a Role to a subject.
 
-A Role applies in one namespace. A ClusterRole applies across the whole cluster, or can be tied to a single namespace through a RoleBinding.
+A Role works in one namespace. A ClusterRole works across the whole cluster, or you can tie it to a single namespace with a RoleBinding.
 
 ## Role
 
-The Role below only allows reading pods and their logs in the namespace `shop`:
+The Role below only allows someone to read pods and their logs in the namespace `shop`:
 
 ```yaml title="reader-role.yaml"
 apiVersion: rbac.authorization.k8s.io/v1
@@ -33,11 +33,11 @@ rules:
     verbs: ['get', 'list', 'watch']
 ```
 
-`apiGroups: ['']` means the core group, where pods, Services, and ConfigMaps live. Deployments are in the group `apps`, so a rule for Deployments writes `apiGroups: ['apps']`.
+`apiGroups: ['']` means the core group, where pods, Services, and ConfigMaps live. Deployments are in the group `apps`, so a rule for Deployments says `apiGroups: ['apps']`.
 
 ## ServiceAccount and RoleBinding
 
-A program running in a pod uses a ServiceAccount to talk to the API server. Create a ServiceAccount, then bind it to the Role:
+A program in a pod uses a ServiceAccount to talk to the API server. Create a ServiceAccount, then bind it to the Role:
 
 ```bash
 kubectl create serviceaccount monitor -n shop --dry-run=client -o yaml
@@ -71,11 +71,11 @@ subjects:
   namespace: shop
 ```
 
-A pod uses this ServiceAccount through `spec.serviceAccountName: monitor`. A pod that doesn't name one uses the `default` ServiceAccount of its namespace.
+A pod uses this ServiceAccount through `spec.serviceAccountName: monitor`. If a pod doesn't name one, it gets the `default` ServiceAccount of its namespace.
 
 ## Checking permissions
 
-`kubectl auth can-i` answers whether a subject may do something:
+`kubectl auth can-i` tells you whether a subject may do something:
 
 ```bash title="Terminal"
 kubectl auth can-i list pods -n shop --as=system:serviceaccount:shop:monitor
@@ -92,28 +92,26 @@ pods              []                  []               [get list watch]
 ...
 ```
 
-The option `--as` borrows the identity of another subject, so you can test a Role before giving it to a real program.
+With the option `--as`, you act as another subject for one command. So you can test a Role before you give it to a real program.
 
 ## The principle of least privilege
 
-RBAC can only add permissions, there is no "deny" rule. So start from empty permissions and add only what is really needed. A few things to avoid:
+RBAC can only add permissions. There's no "deny" rule. So start with no permissions at all, and add only what you really need. Avoid these things:
 
 - Giving the ClusterRole `cluster-admin` to an application or a CI pipeline.
 - Using `*` in `verbs` or `resources`.
-- Giving `get` or `list` on `secrets` to a ServiceAccount that doesn't need it, because that equals being able to read every password in the namespace.
+- Giving `get` or `list` on `secrets` to a ServiceAccount that doesn't need it. Whoever has that can read every password in the namespace.
 
 <Aside type="danger">
-The `create` permission on pods is dangerous too. Anyone who can create pods can mount any Secret in that namespace into a pod they made, then read it.
+The `create` permission on pods is dangerous too. Anyone who can create pods can mount any Secret of that namespace into their own pod, and then read it.
 </Aside>
 
 <Aside type="tip" title="If an AI agent does the work">
-If an agent adds a Role or ClusterRole, run `kubectl auth can-i --list --as=system:serviceaccount:<namespace>:<name>` and read every line. Reject a change that gives `*`, `secrets`, or a binding to `cluster-admin` without a clear reason.
+If an agent adds a Role or ClusterRole, run `kubectl auth can-i --list --as=system:serviceaccount:<namespace>:<name>` and read every line. Say no to a change that gives `*`, `secrets`, or a binding to `cluster-admin` without a clear reason.
 </Aside>
 
 ## Summary
 
-- RBAC is made of subjects, Roles that hold permissions, and bindings that tie the two together.
-- A Role applies in one namespace, a ClusterRole across the whole cluster.
-- A program in a pod uses a ServiceAccount, chosen through `serviceAccountName`.
-- `kubectl auth can-i --as=...` tests permissions before real use.
-- Give as few permissions as possible, and be careful with `secrets`, `*`, and `cluster-admin`.
+RBAC has three parts: subjects, Roles that hold permissions, and bindings that connect the two. A Role works in one namespace, and a ClusterRole works across the whole cluster. A program in a pod uses a ServiceAccount, which you choose with `serviceAccountName`.
+
+Test permissions with `kubectl auth can-i --as=...` before you really use them. Give as few as possible, and be careful with `secrets`, `*`, and `cluster-admin`.

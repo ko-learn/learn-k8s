@@ -7,17 +7,17 @@ sidebar:
 
 import { Aside } from '@astrojs/starlight/components';
 
-Pods come and go, and their IP addresses change every time they are recreated. A Service gives one fixed address and name, then spreads traffic across the pods that match its selector.
+Employees at a company come and go, but the number of the help desk stays the same. You call that number, and whoever is free answers. A Service is that number. Pods come and go, and each new pod gets a new IP address. A Service gives you one fixed address and name, then spreads the traffic across the pods that match its selector.
 
 ## Creating a Service
 
-The picture below shows a Service choosing pods through labels.
+The picture below shows how a Service chooses pods through labels.
 
 ![Service, labels, and pods](../../../assets/diagrams/service-routing.svg)
 
 Image: [Kubernetes Authors](https://github.com/kubernetes/website), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
-A Service picks pods through labels. Its skeleton can be made without a cluster:
+A Service picks pods through labels. You can make its skeleton without a cluster:
 
 ```bash
 kubectl create service clusterip shop-web --tcp=80:8080 --dry-run=client -o yaml
@@ -43,7 +43,7 @@ status:
   loadBalancer: {}
 ```
 
-`--tcp=80:8080` means the Service accepts on port 80 and forwards to port 8080 on the pod. When you make a Service from the command line, the selector is automatically `app: <name>`. The cleaned-up manifest version:
+`--tcp=80:8080` means that the Service listens on port 80 and forwards to port 8080 on the pod. When you make a Service from the command line, the selector is automatically `app: <name>`. Here's the cleaned-up manifest:
 
 ```yaml title="service.yaml"
 apiVersion: v1
@@ -58,7 +58,7 @@ spec:
       targetPort: 80
 ```
 
-This Service forwards port 80 to port 80 on all pods labeled `app: shop-web`, for example the pods of the Deployment in the chapter [Deployment](../../workloads/deployment/).
+This Service forwards port 80 to port 80 on all pods with the label `app: shop-web`, for example the pods of the Deployment in the chapter [Deployment](../../workloads/deployment/).
 
 ## Service types
 
@@ -68,11 +68,11 @@ This Service forwards port 80 to port 80 on all pods labeled `app: shop-web`, fo
 | `NodePort` | Ports 30000 to 32767 on every node | Testing, or sitting behind a load balancer of your own. |
 | `LoadBalancer` | A public address from the cloud provider | Opening an application to the internet in the cloud. |
 
-In a kind cluster, a `LoadBalancer` gets no public address because there is no cloud provider, so its status is `<pending>`. To open an application from the laptop, `kubectl port-forward service/shop-web 8080:80` is enough.
+In a kind cluster, there's no cloud provider, so a `LoadBalancer` gets no public address and its status stays `<pending>`. To open an application from your laptop, `kubectl port-forward service/shop-web 8080:80` is enough.
 
 ## DNS inside the cluster
 
-CoreDNS gives every Service a name in the pattern `<service>.<namespace>.svc.cluster.local`. A pod in the same namespace can just use the short name:
+CoreDNS gives every Service a name in the form `<service>.<namespace>.svc.cluster.local`. A pod in the same namespace can just use the short name:
 
 ```bash title="Terminal"
 kubectl run test --rm -it --image=busybox:1.37 --restart=Never -- wget -qO- http://shop-web
@@ -87,11 +87,11 @@ kubectl run test --rm -it --image=busybox:1.37 --restart=Never -- wget -qO- http
 pod "test" deleted
 ```
 
-From another namespace, use `shop-web.default` or the full name. That is why application config usually only needs to say `http://shop-api` or `postgres:5432`, with no IP addresses.
+From another namespace, use `shop-web.default` or the full name. That's why the config of an application usually only says `http://shop-api` or `postgres:5432`, without any IP addresses.
 
 ## Endpoints: which pods are targeted
 
-A Service records the addresses of the pods that match its selector and are ready to take traffic. You can see that list:
+A Service keeps a list of the pods that match its selector and are ready for traffic. You can look at that list:
 
 ```bash title="Terminal"
 kubectl get endpointslices -l kubernetes.io/service-name=shop-web
@@ -102,19 +102,18 @@ NAME             ADDRESSTYPE   PORTS   ENDPOINTS                           AGE
 shop-web-x7k2p   IPv4          80      10.244.0.6,10.244.0.7,10.244.0.8   3m
 ```
 
-If the `ENDPOINTS` column is empty, the Service found no pods at all. The most common causes: the label in the Service selector differs from the pod label, or the pod hasn't passed its readiness probe yet.
+If the `ENDPOINTS` column is empty, the Service found no pods at all. There are two common causes. Either the label in the selector of the Service is different from the label of the pod, or the pod hasn't passed its readiness probe yet.
 
 <Aside type="caution">
-The Service `port` and the pod `targetPort` often get mixed up. `targetPort` has to match the port the program inside the container really opens. If it is wrong, the endpoint is still filled in but connections are refused.
+People often mix up the `port` of the Service and the `targetPort` of the pod. `targetPort` has to be the port that the program inside the container really opens. If it's wrong, you still see endpoints in the list, but every connection is refused.
 </Aside>
 
 <Aside type="tip" title="If an AI agent does the work">
-After an agent creates a Service, run `kubectl get endpointslices -l kubernetes.io/service-name=<name>` and make sure the `ENDPOINTS` column holds pod addresses. Then compare the `selector` in the Service with the output of `kubectl get pods --show-labels`.
+After an agent creates a Service, run `kubectl get endpointslices -l kubernetes.io/service-name=<name>` and make sure that the `ENDPOINTS` column has pod addresses in it. Then compare the `selector` of the Service with the output of `kubectl get pods --show-labels`.
 </Aside>
 
 ## Summary
 
-- A Service gives a fixed name and address to a group of pods chosen by label.
-- `ClusterIP` is for inside the cluster, `NodePort` opens a port on the node, and `LoadBalancer` asks the cloud for a public address.
-- A pod can call a Service by name, for example `http://shop-web`, thanks to CoreDNS.
-- Empty endpoints mean the selector doesn't match any pod, or the pods aren't ready.
+A Service gives a group of pods one fixed name and address, and it finds the pods by label. `ClusterIP` is for inside the cluster, `NodePort` opens a port on the node, and `LoadBalancer` asks the cloud for a public address. Thanks to CoreDNS, a pod can call a Service by name, for example `http://shop-web`.
+
+If the endpoints are empty, the selector doesn't match any pod, or the pods aren't ready.

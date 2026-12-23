@@ -7,7 +7,7 @@ sidebar:
 
 import { Aside } from '@astrojs/starlight/components';
 
-Kubernetes needs to know two things about your application: how many resources it needs, and whether it is healthy. The first is set through requests and limits, the second through probes.
+When you book a table, the restaurant wants to know how many people are coming. During the meal, the waiter comes by to ask whether everything is all right. Kubernetes also needs to know two things about your application: how many resources it needs, and whether it's healthy. You set the first with requests and limits, and the second with probes.
 
 ## Requests and limits
 
@@ -36,14 +36,14 @@ spec:
               memory: 256Mi
 ```
 
-- `requests`: the amount that is guaranteed. The scheduler only puts a pod on a node whose free capacity covers the requests.
+- `requests`: the amount that the container is guaranteed to get. The scheduler only puts a pod on a node with enough free capacity for the requests.
 - `limits`: the upper bound. A container may not use more than this.
 
-The CPU unit `100m` means 100 millicores, a tenth of a core. Memory is written in `Mi` or `Gi`.
+The CPU unit `100m` means 100 millicores, a tenth of a core. You write memory in `Mi` or `Gi`.
 
 ## When a limit is crossed
 
-CPU and memory are treated differently. A container that tries to use more CPU than its limit is only slowed down. A container that uses more memory than its limit is killed on the spot:
+Kubernetes treats CPU and memory differently. If a container tries to use more CPU than its limit, it only gets slower. If it uses more memory than its limit, it's killed on the spot:
 
 ```bash title="Terminal"
 kubectl get pod shop-api-6b8f9c7d4-qm2lx -o jsonpath='{.status.containerStatuses[0].lastState.terminated.reason}'
@@ -53,9 +53,9 @@ kubectl get pod shop-api-6b8f9c7d4-qm2lx -o jsonpath='{.status.containerStatuses
 OOMKilled
 ```
 
-That is why many teams set a memory limit but leave the CPU limit empty, as in the example above. The app may use idle CPU, but memory stays capped.
+That's why many teams set a memory limit but no CPU limit, as in the example above. The app may use CPU that nobody else needs, but there's still a cap on its memory.
 
-A pod that sets no requests at all counts as the lowest priority, and is the first to be evicted when a node runs out of memory.
+If a pod sets no requests at all, it has the lowest priority. When a node runs out of memory, that pod is the first to go.
 
 ## Probes
 
@@ -87,15 +87,18 @@ startupProbe:
   periodSeconds: 2
 ```
 
-With the `startupProbe` settings above, the app has up to 60 seconds to start before it counts as failed. Besides `httpGet`, a probe can use `tcpSocket` to check that a port is open, or `exec` to run a command.
+With the `startupProbe` settings above, the app has up to 60 seconds to start before it counts as failed. A probe doesn't have to use `httpGet`. With `tcpSocket`, it checks whether a port is open, and with `exec`, it runs a command.
 
 <Aside type="caution">
-Don't let the liveness probe check the database or other services. If the database is slow, every pod fails liveness at the same time and gets restarted again and again, which makes the problem worse. Check dependencies like that in the readiness probe.
+Don't let the liveness probe check the database or other services. If the database is slow, every pod fails the liveness check at the same time and gets restarted again and again. That only makes the problem worse. Check things like that in the readiness probe.
 </Aside>
 
 ## Summary
 
-- `requests` are used by the scheduler to choose a node, and `limits` are the upper bound on usage.
-- Crossing the CPU limit slows the container down, and crossing the memory limit kills it with `OOMKilled`.
-- The readiness probe controls traffic, and the liveness probe restarts a container that is stuck.
-- The startup probe gives extra time to an app that is slow to start.
+The scheduler uses `requests` to choose a node, and `limits` are the most that a container may use. If it goes over the CPU limit, it gets slower. If it goes over the memory limit, it's killed with `OOMKilled`.
+
+The readiness probe controls traffic, and the liveness probe restarts a container that hangs. The startup probe gives more time to an app that starts slowly.
+
+---
+
+**Reviewer's Note:** Be careful with the database check in the readiness probe too. If all pods share one database and it goes down, every pod becomes "not ready" at the same moment, and the Service has no pods left, not even to show an error page. Only do this if your app really can't answer anything without the database.
